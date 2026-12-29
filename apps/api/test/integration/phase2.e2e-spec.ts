@@ -396,15 +396,16 @@ describe('Phase 2 Attendance, Geofencing, Nightly Job, Reports & RBAC E2E', () =
     const month = todayStr.slice(0, 7);
     const from = `${month}-01`;
 
-    // Employee & Manager denied on department-wise
+    // Employee denied on department-wise; Manager scoped strictly to direct reports (Roadmap §2.1 Row #11)
     await request(app.getHttpServer())
       .get(`/api/v1/reports/attendance/department-wise?from=${from}&to=${todayStr}`)
       .set('Authorization', `Bearer ${empToken}`)
       .expect(403);
-    await request(app.getHttpServer())
+    const mgrDept = await request(app.getHttpServer())
       .get(`/api/v1/reports/attendance/department-wise?from=${from}&to=${todayStr}`)
       .set('Authorization', `Bearer ${mgrToken}`)
-      .expect(403);
+      .expect(200);
+    expect(Array.isArray(mgrDept.body.items)).toBe(true);
 
     // Manager calling monthly-summary with non-report user_id gets empty list
     const mgrScoped = await request(app.getHttpServer())

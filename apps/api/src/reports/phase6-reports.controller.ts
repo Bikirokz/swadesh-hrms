@@ -35,6 +35,7 @@ import {
   ReportExporterService,
   type ReportColumn,
 } from './report-exporter.service.js';
+import { ReportsService } from './reports.service.js';
 
 export class PayrollSummaryQueryDto {
   @ApiProperty({ type: Number, example: 4 })
@@ -81,6 +82,7 @@ export class Phase6ReportsController {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(ReportExporterService) private readonly exporter: ReportExporterService,
+    @Inject(ReportsService) private readonly reportsService: ReportsService,
   ) {}
 
   @Get('summary')
@@ -220,6 +222,9 @@ export class Phase6ReportsController {
           unpaidNetInr: paiseToExactDecimal(d.unpaid),
         }));
 
+      const maxRows = await this.reportsService.getExportMaxRows();
+      this.exporter.assertRowCap(exportRows.length, maxRows);
+
       await this.audit.log({
         actorId: actor.id,
         action: AUDIT_ACTIONS.REPORT_EXPORTED,
@@ -244,6 +249,7 @@ export class Phase6ReportsController {
           filename: `${baseName}.csv`,
           columns,
           rows: exportRows,
+          maxRows,
         });
       } else {
         await this.exporter.writeXlsxResponse({
@@ -252,6 +258,7 @@ export class Phase6ReportsController {
           sheetName: 'Payroll Summary',
           columns,
           rows: exportRows,
+          maxRows,
         });
       }
       return;

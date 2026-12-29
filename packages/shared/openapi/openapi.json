@@ -2365,7 +2365,7 @@
             "bearer": []
           }
         ],
-        "summary": "Department-wise attendance report (HR/Admin only)",
+        "summary": "Department-wise attendance report (HR/Admin all; Manager direct reports only)",
         "tags": [
           "reports"
         ]
@@ -2466,6 +2466,106 @@
           }
         ],
         "summary": "Payroll summary report (reads stored payroll_items; Admin receives aggregates only, zero per-employee data)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/hr-dashboard": {
+      "get": {
+        "operationId": "Phase7ReportsController_hrDashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "12-tile HR Dashboard (HR & Admin only; Tile 11 aggregates-only for Admin)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/attendance": {
+      "get": {
+        "operationId": "Phase7ReportsController_attendanceDetail",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attendance detail report (HR/Admin all; Manager direct reports only)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/non-working-day-punches": {
+      "get": {
+        "operationId": "Phase7ReportsController_nonWorkingDayPunches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Non-working-day punches report (HR/Admin all; Manager direct reports only)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/leave": {
+      "get": {
+        "operationId": "Phase7ReportsController_leaveDetail",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave detail report (HR/Admin all; Manager direct reports only; never exposes reasons or attachments)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/reimbursements": {
+      "get": {
+        "operationId": "Phase7ReportsController_reimbursementsDetail",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reimbursement detail report (HR & Admin only; never exposes bill URLs or storage keys)",
         "tags": [
           "reports"
         ]

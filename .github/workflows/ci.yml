@@ -121,7 +121,7 @@ jobs:
           pnpm --filter @hrms/api prisma:seed
           pnpm --filter @hrms/api prisma:seed
 
-      - name: Run Phase 0 API integration tests
+      - name: Run Phase 0-7 API integration tests
         run: pnpm test:e2e
 
       - name: Build API and Web apps

@@ -1098,7 +1098,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Department-wise attendance report (HR/Admin only) */
+        /** Department-wise attendance report (HR/Admin all; Manager direct reports only) */
         get: operations["ReportsController_departmentWise"];
         put?: never;
         post?: never;
@@ -1185,6 +1185,91 @@ export interface paths {
         };
         /** Payroll summary report (reads stored payroll_items; Admin receives aggregates only, zero per-employee data) */
         get: operations["Phase6ReportsController_getPayrollSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/hr-dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 12-tile HR Dashboard (HR & Admin only; Tile 11 aggregates-only for Admin) */
+        get: operations["Phase7ReportsController_hrDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attendance detail report (HR/Admin all; Manager direct reports only) */
+        get: operations["Phase7ReportsController_attendanceDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/non-working-day-punches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Non-working-day punches report (HR/Admin all; Manager direct reports only) */
+        get: operations["Phase7ReportsController_nonWorkingDayPunches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Leave detail report (HR/Admin all; Manager direct reports only; never exposes reasons or attachments) */
+        get: operations["Phase7ReportsController_leaveDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/reimbursements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reimbursement detail report (HR & Admin only; never exposes bill URLs or storage keys) */
+        get: operations["Phase7ReportsController_reimbursementsDetail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4038,6 +4123,91 @@ export interface operations {
         };
     };
     Phase6ReportsController_getPayrollSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Phase7ReportsController_hrDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Phase7ReportsController_attendanceDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Phase7ReportsController_nonWorkingDayPunches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Phase7ReportsController_leaveDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Phase7ReportsController_reimbursementsDetail: {
         parameters: {
             query?: never;
             header?: never;

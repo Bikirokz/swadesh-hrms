@@ -7,6 +7,7 @@ import { useAuth, type UserRole } from '../../lib/auth-client';
 import { LoadingSkeleton, StatusChip } from '../ui';
 
 const NAV_ITEMS: { href: string; label: string; roles: UserRole[] }[] = [
+  { href: '/dashboard', label: 'HR Dashboard', roles: ['HR', 'ADMIN'] },
   { href: '/attendance', label: 'Attendance', roles: ['EMPLOYEE', 'MANAGER', 'HR', 'ADMIN'] },
   { href: '/attendance/corrections', label: 'Corrections', roles: ['EMPLOYEE', 'MANAGER', 'HR', 'ADMIN'] },
   { href: '/attendance/team', label: 'Team Attendance', roles: ['MANAGER', 'HR', 'ADMIN'] },
@@ -22,6 +23,7 @@ const NAV_ITEMS: { href: string; label: string; roles: UserRole[] }[] = [
   { href: '/reports/leave', label: 'Leave Reports', roles: ['MANAGER', 'HR', 'ADMIN'] },
   { href: '/reports/reimbursements', label: 'Expense Reports', roles: ['HR', 'ADMIN'] },
   { href: '/reports/payroll', label: 'Payroll Summary', roles: ['HR', 'ADMIN'] },
+  { href: '/reports/details', label: 'Detail Reports', roles: ['MANAGER', 'HR', 'ADMIN'] },
   { href: '/leave/manage', label: 'Leave Setup', roles: ['HR', 'ADMIN'] },
   { href: '/holidays', label: 'Holidays', roles: ['HR', 'ADMIN'] },
   { href: '/profile', label: 'My Profile', roles: ['EMPLOYEE', 'MANAGER', 'HR', 'ADMIN'] },

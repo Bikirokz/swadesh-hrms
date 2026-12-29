@@ -187,17 +187,3 @@ lib/src/model/verify_otp_dto.dart
 lib/src/model/verify_otp_response_dto.dart
 lib/src/serializers.dart
 pubspec.yaml
-test/allowance_item_dto_test.dart
-test/create_payroll_adjustment_dto_test.dart
-test/create_payroll_run_dto_test.dart
-test/create_salary_structure_dto_test.dart
-test/deduction_item_dto_test.dart
-test/delete_payroll_adjustment_dto_test.dart
-test/generate_payout_sheet_dto_test.dart
-test/lock_payroll_run_dto_test.dart
-test/mark_payroll_paid_dto_test.dart
-test/payroll_api_test.dart
-test/payslips_api_test.dart
-test/salary_structures_api_test.dart
-test/update_payroll_adjustment_dto_test.dart
-test/update_payroll_item_dto_test.dart
