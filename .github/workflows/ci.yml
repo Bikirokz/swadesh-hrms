@@ -1,0 +1,164 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'phase-*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-web-shared:
+    name: Lint, Test, and Build (Shared, API, Web)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16.8-alpine
+        env:
+          TZ: UTC
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: hrms_ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U ci_user -d hrms_ci_test"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+      redis:
+        image: redis:7.4.0-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+    env:
+      NODE_ENV: test
+      PORT: 3001
+      COMPANY_TIME_ZONE: Asia/Kolkata
+      WEB_ORIGIN: http://localhost:3000
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:3001/api/v1
+      DATABASE_URL: postgresql://ci_user:ci_password@localhost:5432/hrms_ci_test?schema=public
+      REDIS_URL: redis://localhost:6379
+      S3_ENDPOINT: http://localhost:9000
+      S3_REGION: ap-south-1
+      S3_BUCKET: hrms-ci-test
+      S3_ACCESS_KEY: ci_minio_user
+      S3_SECRET_KEY: ci_minio_password
+      S3_FORCE_PATH_STYLE: 'true'
+      JWT_ACCESS_SECRET: ci_only_jwt_access_secret_at_least_32_characters
+      JWT_REFRESH_SECRET: ci_only_jwt_refresh_secret_at_least_32_characters
+      JWT_ACCESS_TTL: 15m
+      JWT_REFRESH_TTL_DAYS: 30
+      BANK_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      SMTP_HOST: localhost
+      SMTP_PORT: 1025
+      SMTP_FROM: noreply@hrms.local
+      SEED_ADMIN_PASSWORD: CiAdminInit123!
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: 'pnpm'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Start and initialize MinIO CI container with private encrypted bucket
+        run: |
+          docker rm -f hrms-ci-minio || true
+          docker run -d --name hrms-ci-minio \
+            -p 9000:9000 \
+            -e MINIO_ROOT_USER="$S3_ACCESS_KEY" \
+            -e MINIO_ROOT_PASSWORD="$S3_SECRET_KEY" \
+            -e MINIO_KMS_SECRET_KEY="hrms-ci-kms:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=" \
+            coollabsio/minio:RELEASE.2025-10-15T17-29-55Z server /data
+          timeout 60 bash -c 'until curl -sf http://localhost:9000/minio/health/live; do sleep 2; done'
+          docker exec hrms-ci-minio mc alias set local http://127.0.0.1:9000 "$S3_ACCESS_KEY" "$S3_SECRET_KEY"
+          docker exec hrms-ci-minio mc mb --ignore-existing "local/$S3_BUCKET"
+          docker exec hrms-ci-minio mc anonymous set none "local/$S3_BUCKET"
+          docker exec hrms-ci-minio mc encrypt set sse-s3 "local/$S3_BUCKET"
+          ANON_CODE=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:9000/$S3_BUCKET/probe.txt")
+          test "$ANON_CODE" -eq 403
+
+      - name: Build shared and generate Prisma client
+        run: |
+          pnpm --filter @hrms/shared build
+          pnpm --filter @hrms/api prisma:generate
+
+      - name: Export OpenAPI and verify generated TS/Dart clients
+        run: |
+          pnpm openapi:export
+          pnpm codegen:clients
+          pnpm --filter @hrms/shared build
+
+      - name: Lint and unit tests
+        run: |
+          pnpm lint
+          pnpm test
+          pnpm --filter @hrms/web test
+
+      - name: Run Prisma migrations and idempotent seed twice
+        run: |
+          pnpm --filter @hrms/api prisma:migrate:deploy
+          pnpm --filter @hrms/api prisma:seed
+          pnpm --filter @hrms/api prisma:seed
+
+      - name: Run Phase 0 API integration tests
+        run: pnpm test:e2e
+
+      - name: Build API and Web apps
+        env:
+          NODE_ENV: production
+        run: pnpm build
+
+      - name: Cleanup CI MinIO container
+        if: always()
+        run: docker rm -f hrms-ci-minio || true
+
+  mobile-flutter:
+    name: Flutter Analyze, Test, and Android Debug Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.2'
+          channel: 'stable'
+
+      - name: Generate Dart client build_runner outputs
+        working-directory: packages/shared/src/generated/dart
+        run: |
+          dart pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Flutter pub get, analyze, test, and Android APK build
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --debug

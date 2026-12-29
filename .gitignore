@@ -35,7 +35,7 @@ Thumbs.db
 !.vscode/extensions.json
 
 # Flutter / Android
-apps/mobile/.dart_tool/
+**/.dart_tool/
 apps/mobile/.flutter-plugins
 apps/mobile/.flutter-plugins-dependencies
 apps/mobile/.packages
