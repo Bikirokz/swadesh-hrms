@@ -1,0 +1,148 @@
+export enum Role {
+  EMPLOYEE = 'EMPLOYEE',
+  MANAGER = 'MANAGER',
+  HR = 'HR',
+  ADMIN = 'ADMIN',
+}
+
+export enum UserStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+}
+
+export enum AttendanceStatus {
+  PRESENT = 'PRESENT',
+  HALF_DAY = 'HALF_DAY',
+  ABSENT = 'ABSENT',
+  LEAVE = 'LEAVE',
+  WEEKOFF = 'WEEKOFF',
+  HOLIDAY = 'HOLIDAY',
+}
+
+export enum AttendanceSource {
+  APP = 'APP',
+  WEB = 'WEB',
+  ADMIN_CORRECTION = 'ADMIN_CORRECTION',
+}
+
+export enum CorrectionStatus {
+  PENDING_MANAGER = 'PENDING_MANAGER',
+  PENDING_HR = 'PENDING_HR',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum AccrualFrequency {
+  ANNUAL = 'ANNUAL',
+  MONTHLY = 'MONTHLY',
+}
+
+export enum HalfDaySession {
+  FIRST = 'FIRST',
+  SECOND = 'SECOND',
+}
+
+export enum LeaveStatus {
+  PENDING_MANAGER = 'PENDING_MANAGER',
+  PENDING_HR = 'PENDING_HR',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
+  REVOKED = 'REVOKED',
+}
+
+export enum WeekoffStatus {
+  PENDING_HR = 'PENDING_HR',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
+  REVOKED = 'REVOKED',
+}
+
+export enum ApprovalEntityType {
+  LEAVE = 'LEAVE',
+  WEEKOFF = 'WEEKOFF',
+  REIMBURSEMENT = 'REIMBURSEMENT',
+  ATTENDANCE_CORRECTION = 'ATTENDANCE_CORRECTION',
+}
+
+export enum ApprovalStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum ApprovalStepRole {
+  MANAGER = 'MANAGER',
+  HR = 'HR',
+  ADMIN = 'ADMIN',
+}
+
+export enum ApprovalDecision {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  SKIPPED = 'SKIPPED',
+}
+
+export enum PayrollRunStatus {
+  DRAFT = 'DRAFT',
+  LOCKED = 'LOCKED',
+  PUBLISHED = 'PUBLISHED',
+}
+
+export enum PayrollAdjustmentKind {
+  EARNING = 'EARNING',
+  DEDUCTION = 'DEDUCTION',
+  PAID_DAYS = 'PAID_DAYS',
+}
+
+export enum PaymentStatus {
+  UNPAID = 'UNPAID',
+  PAID = 'PAID',
+}
+
+export enum ReimbursementStatus {
+  DRAFT = 'DRAFT',
+  SUBMITTED = 'SUBMITTED',
+  MANAGER_APPROVED = 'MANAGER_APPROVED',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  PAID = 'PAID',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum EmployeeDocumentCategory {
+  IDENTITY = 'IDENTITY',
+  ADDRESS_PROOF = 'ADDRESS_PROOF',
+  EDUCATIONAL_CERTIFICATE = 'EDUCATIONAL_CERTIFICATE',
+  EMPLOYMENT_AGREEMENT = 'EMPLOYMENT_AGREEMENT',
+  JOINING_DOCUMENT = 'JOINING_DOCUMENT',
+  OTHER = 'OTHER',
+}
+
+export enum FilePurpose {
+  LEAVE_ATTACHMENT = 'LEAVE_ATTACHMENT',
+  REIMBURSEMENT_BILL = 'REIMBURSEMENT_BILL',
+  PAYSLIP = 'PAYSLIP',
+  PAYOUT_EXPORT = 'PAYOUT_EXPORT',
+  EMPLOYEE_DOCUMENT = 'EMPLOYEE_DOCUMENT',
+}
+
+export enum AgeingBand {
+  NORMAL = 'NORMAL',
+  AGEING = 'AGEING',
+  OVERDUE = 'OVERDUE',
+}
+
+export enum WeekDay {
+  MONDAY = 'MONDAY',
+  TUESDAY = 'TUESDAY',
+  WEDNESDAY = 'WEDNESDAY',
+  THURSDAY = 'THURSDAY',
+  FRIDAY = 'FRIDAY',
+  SATURDAY = 'SATURDAY',
+  SUNDAY = 'SUNDAY',
+}

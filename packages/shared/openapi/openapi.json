@@ -1,0 +1,5372 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/audit-logs": {
+      "get": {
+        "operationId": "AuditController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List append-only audit logs (Admin only)",
+        "tags": [
+          "audit-logs"
+        ]
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "operationId": "NotificationsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List own in-app notifications",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/notifications/{id}/read": {
+      "post": {
+        "operationId": "NotificationsController_markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark own notification as read",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "SettingsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all system settings (Admin only)",
+        "tags": [
+          "settings"
+        ]
+      },
+      "patch": {
+        "operationId": "SettingsController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update one or more system settings (Admin only)",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "HealthController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check API, PostgreSQL, Redis and MinIO/S3 health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid employee code or password"
+          }
+        },
+        "summary": "Authenticate with employee code and password",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rotate refresh token and issue a new access token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke refresh token family and clear session cookies",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/change-password": {
+      "post": {
+        "operationId": "AuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change password for authenticated user",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/forgot-password": {
+      "post": {
+        "operationId": "AuthController_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Request password reset OTP (generic response)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/verify-otp": {
+      "post": {
+        "operationId": "AuthController_verifyOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyOtpResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verify password reset OTP (max 3 attempts)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "operationId": "AuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Complete password reset using verified reset token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/accept-location-consent": {
+      "post": {
+        "operationId": "AuthController_acceptLocationConsent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationConsentResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record foreground location collection consent",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/locations": {
+      "get": {
+        "operationId": "OrgController_listLocations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List office locations",
+        "tags": [
+          "org"
+        ]
+      },
+      "post": {
+        "operationId": "OrgController_createLocation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create office location (Admin only)",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/api/v1/locations/{id}": {
+      "patch": {
+        "operationId": "OrgController_updateLocation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update office location (Admin only)",
+        "tags": [
+          "org"
+        ]
+      },
+      "delete": {
+        "operationId": "OrgController_deleteLocation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete office location (Admin only)",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/api/v1/departments": {
+      "get": {
+        "operationId": "OrgController_listDepartments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List departments",
+        "tags": [
+          "org"
+        ]
+      },
+      "post": {
+        "operationId": "OrgController_createDepartment",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDepartmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create department (Admin only)",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/api/v1/departments/{id}": {
+      "patch": {
+        "operationId": "OrgController_updateDepartment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDepartmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update department (Admin only)",
+        "tags": [
+          "org"
+        ]
+      },
+      "delete": {
+        "operationId": "OrgController_deleteDepartment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete department (Admin only)",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/api/v1/holidays": {
+      "get": {
+        "operationId": "HolidaysController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List holidays (optional year and location filter)",
+        "tags": [
+          "holidays"
+        ]
+      },
+      "post": {
+        "operationId": "HolidaysController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHolidayDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create holiday (HR/Admin only)",
+        "tags": [
+          "holidays"
+        ]
+      }
+    },
+    "/api/v1/holidays/{id}": {
+      "patch": {
+        "operationId": "HolidaysController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateHolidayDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update holiday (HR/Admin only)",
+        "tags": [
+          "holidays"
+        ]
+      },
+      "delete": {
+        "operationId": "HolidaysController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete holiday (HR/Admin only)",
+        "tags": [
+          "holidays"
+        ]
+      }
+    },
+    "/api/v1/files": {
+      "post": {
+        "operationId": "FilesController_uploadFile",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload general file (EMPLOYEE_DOCUMENT must use /users/:id/documents)",
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/files/{id}/url": {
+      "get": {
+        "operationId": "FilesController_getFileUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get short-lived signed URL for non-document files (always 403 for EMPLOYEE_DOCUMENT)",
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "MeController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current employee profile"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get authenticated employee profile (masked bank)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/profile": {
+      "patch": {
+        "operationId": "MeController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEmergencyContactDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update own emergency contact fields only",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/device-token": {
+      "put": {
+        "operationId": "MeController_updateDeviceToken",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDeviceTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register/update FCM push device token",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/users/import/template": {
+      "get": {
+        "operationId": "UsersController_getImportTemplate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download employee CSV import template (Admin only)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/import": {
+      "post": {
+        "operationId": "UsersController_importUsers",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bulk import employees from CSV (Admin only)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/direct-reports": {
+      "get": {
+        "operationId": "UsersController_listDirectReports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List direct reports with basic fields only",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "operationId": "UsersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List employees with filters (Admin/HR only)",
+        "tags": [
+          "users"
+        ]
+      },
+      "post": {
+        "operationId": "UsersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new employee (Admin only)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "operationId": "UsersController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get employee profile (Admin/HR full; Manager direct report basic only)",
+        "tags": [
+          "users"
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update employee profile fields (Admin only; rejects status)",
+        "tags": [
+          "users"
+        ]
+      },
+      "delete": {
+        "operationId": "UsersController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete employee (Admin only)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/deactivate": {
+      "post": {
+        "operationId": "UsersController_deactivate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeactivateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deactivate employee and revoke sessions (Admin only)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/activate": {
+      "post": {
+        "operationId": "UsersController_activate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reactivate employee (Admin only)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/reset-password": {
+      "post": {
+        "operationId": "UsersController_resetPassword",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Admin reset of employee password (returns temp once)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/bank-details": {
+      "patch": {
+        "operationId": "UsersController_updateBankDetails",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBankDetailsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update encrypted employee bank details (HR/Admin only)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/locations": {
+      "get": {
+        "operationId": "UsersController_getUserLocations",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get employee primary and extra punch locations (HR/Admin)",
+        "tags": [
+          "users"
+        ]
+      },
+      "put": {
+        "operationId": "UsersController_updateUserLocations",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserLocationsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace extra allowed punch locations (Admin only)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/documents": {
+      "get": {
+        "operationId": "DocumentsController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List employee documents (HR/Admin only)",
+        "tags": [
+          "employee-documents"
+        ]
+      },
+      "post": {
+        "operationId": "DocumentsController_upload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload employee document (HR/Admin only)",
+        "tags": [
+          "employee-documents"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/documents/{docId}": {
+      "patch": {
+        "operationId": "DocumentsController_updateMetadata",
+        "parameters": [
+          {
+            "name": "docId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDocumentMetadataDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update employee document metadata (HR/Admin only)",
+        "tags": [
+          "employee-documents"
+        ]
+      },
+      "delete": {
+        "operationId": "DocumentsController_remove",
+        "parameters": [
+          {
+            "name": "docId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete employee document (HR/Admin only)",
+        "tags": [
+          "employee-documents"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/documents/{docId}/download": {
+      "get": {
+        "operationId": "DocumentsController_download",
+        "parameters": [
+          {
+            "name": "docId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get short-lived signed download URL (HR/Admin only)",
+        "tags": [
+          "employee-documents"
+        ]
+      }
+    },
+    "/api/v1/approvals/pending": {
+      "get": {
+        "operationId": "ApprovalsController_listPending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List caller actionable pending approvals with age",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/v1/approvals/overview": {
+      "get": {
+        "operationId": "ApprovalsController_listOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read-only overview of all pending approvals (HR/Admin)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/v1/approvals/unassigned": {
+      "get": {
+        "operationId": "ApprovalsController_listUnassigned",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List unassigned pending approvals (Admin only)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/v1/approvals/{id}": {
+      "get": {
+        "operationId": "ApprovalsController_getDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get approval steps and audit-derived history",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/v1/approvals/{id}/approve": {
+      "post": {
+        "operationId": "ApprovalsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve current step (row-locked, no self-approval)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/v1/approvals/{id}/reject": {
+      "post": {
+        "operationId": "ApprovalsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject current step (comment mandatory)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/v1/approvals/{id}/reassign": {
+      "post": {
+        "operationId": "ApprovalsController_reassign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignApprovalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reassign pending approval step (Admin only)",
+        "tags": [
+          "approvals"
+        ]
+      }
+    },
+    "/api/v1/attendance/check-in": {
+      "post": {
+        "operationId": "AttendanceController_checkIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PunchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceRecordDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Geofenced, server-time check-in",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/check-out": {
+      "post": {
+        "operationId": "AttendanceController_checkOut",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PunchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceRecordDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Geofenced, server-time check-out",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/today": {
+      "get": {
+        "operationId": "AttendanceController_getToday",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get own today attendance status and allowed locations",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/summary": {
+      "get": {
+        "operationId": "AttendanceController_getSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get own monthly attendance summary",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/team": {
+      "get": {
+        "operationId": "AttendanceController_listTeam",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List team attendance (Manager direct reports only; HR/Admin all)",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance": {
+      "get": {
+        "operationId": "AttendanceController_listOwn",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List own attendance records for a date range",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/{id}/correct": {
+      "patch": {
+        "operationId": "AttendanceController_correct",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectAttendanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "HR/Admin direct attendance correction (reason mandatory)",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/corrections": {
+      "post": {
+        "operationId": "CorrectionsController_submit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCorrectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit attendance correction request (Manager -> HR)",
+        "tags": [
+          "attendance"
+        ]
+      },
+      "get": {
+        "operationId": "CorrectionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List attendance corrections (own, Manager direct reports, or HR/Admin all)",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/leave/types": {
+      "get": {
+        "operationId": "LeaveController_listTypes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active leave types",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/api/v1/leave-types": {
+      "post": {
+        "operationId": "LeaveController_createType",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeaveTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create leave type (HR/Admin only)",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/api/v1/leave-types/{id}": {
+      "patch": {
+        "operationId": "LeaveController_updateType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLeaveTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update leave type (HR/Admin only)",
+        "tags": [
+          "leave"
+        ]
+      },
+      "delete": {
+        "operationId": "LeaveController_deleteType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete leave type (HR/Admin only)",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/api/v1/leave/balance": {
+      "get": {
+        "operationId": "LeaveController_getBalance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get leave balances for self (or user_id for HR/Admin)",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/api/v1/leave-balances/adjust": {
+      "post": {
+        "operationId": "LeaveController_adjustBalance",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustLeaveBalanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Manually adjust leave balance (HR/Admin only)",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/api/v1/leave/requests": {
+      "post": {
+        "operationId": "LeaveController_createRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeaveRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Apply for leave (cross-year split & balance locked)",
+        "tags": [
+          "leave"
+        ]
+      },
+      "get": {
+        "operationId": "LeaveController_listMine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List own leave requests with current approver and age",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/api/v1/leave/approvals": {
+      "get": {
+        "operationId": "LeaveController_listApprovals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List pending leave approvals for caller",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/api/v1/leave/requests/{id}/cancel": {
+      "post": {
+        "operationId": "LeaveController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel own pending leave request",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/api/v1/leave/requests/{id}/revoke": {
+      "post": {
+        "operationId": "LeaveController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeLeaveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke approved future leave (HR/Admin only)",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/api/v1/leave/calendar": {
+      "get": {
+        "operationId": "LeaveController_calendar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave calendar (HR/Admin all; Manager team; no reasons/attachments)",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/api/v1/reports/attendance/monthly-summary": {
+      "get": {
+        "operationId": "ReportsController_monthlySummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Monthly attendance summary (HR/Admin all; Manager direct reports only)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/attendance/department-wise": {
+      "get": {
+        "operationId": "ReportsController_departmentWise",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Department-wise attendance report (HR/Admin only)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/attendance/corrections-summary": {
+      "get": {
+        "operationId": "Phase3ReportsController_correctionsSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Monthly attendance regularisation summary (JSON/CSV/XLSX)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/leave/utilisation": {
+      "get": {
+        "operationId": "Phase3ReportsController_leaveUtilisation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave utilisation report per employee/type/year (JSON/CSV/XLSX)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/reimbursements/by-category": {
+      "get": {
+        "operationId": "Phase5ReportsController_byCategory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Category-wise reimbursement report (HR/Admin, integer paise)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/reimbursements/approved-vs-paid": {
+      "get": {
+        "operationId": "Phase5ReportsController_approvedVsPaid",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approved vs paid reimbursement summary (HR/Admin, exact payment route)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/payroll/summary": {
+      "get": {
+        "operationId": "Phase6ReportsController_getPayrollSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Payroll summary report (reads stored payroll_items; Admin receives aggregates only, zero per-employee data)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/weekoff/context": {
+      "get": {
+        "operationId": "WeekoffController_getContext",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get week-off swap context (baseline off day, notice, day eligibility) for a Mon–Sun week",
+        "tags": [
+          "weekoff"
+        ]
+      }
+    },
+    "/api/v1/weekoff/requests": {
+      "get": {
+        "operationId": "WeekoffController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List own week-off swap requests (HR/Admin may pass scope=all)",
+        "tags": [
+          "weekoff"
+        ]
+      },
+      "post": {
+        "operationId": "WeekoffController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWeekoffRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit a week-off swap request (single-step HR approval)",
+        "tags": [
+          "weekoff"
+        ]
+      }
+    },
+    "/api/v1/weekoff/approvals": {
+      "get": {
+        "operationId": "WeekoffController_listApprovals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List pending week-off approvals for caller (HR/Admin)",
+        "tags": [
+          "weekoff"
+        ]
+      }
+    },
+    "/api/v1/weekoff/requests/{id}/cancel": {
+      "post": {
+        "operationId": "WeekoffController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel own pending week-off swap request",
+        "tags": [
+          "weekoff"
+        ]
+      }
+    },
+    "/api/v1/weekoff/requests/{id}/revoke": {
+      "post": {
+        "operationId": "WeekoffController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeWeekoffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke approved week-off swap (HR/Admin only)",
+        "tags": [
+          "weekoff"
+        ]
+      }
+    },
+    "/api/v1/reimbursements": {
+      "post": {
+        "operationId": "ReimbursementController_createDraft",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReimbursementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create DRAFT reimbursement claim (RB-YYYYMM-####)",
+        "tags": [
+          "reimbursements"
+        ]
+      },
+      "get": {
+        "operationId": "ReimbursementController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List claims (mine, team for Manager, all for HR/Admin)",
+        "tags": [
+          "reimbursements"
+        ]
+      }
+    },
+    "/api/v1/reimbursements/mark-paid-bulk": {
+      "post": {
+        "operationId": "ReimbursementController_markPaidBulk",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPaidBulkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bulk mark APPROVED claims PAID (HR/Admin, atomic)",
+        "tags": [
+          "reimbursements"
+        ]
+      }
+    },
+    "/api/v1/reimbursements/{id}": {
+      "get": {
+        "operationId": "ReimbursementController_getDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get claim detail with items and duplicate-bill flags",
+        "tags": [
+          "reimbursements"
+        ]
+      }
+    },
+    "/api/v1/reimbursements/{id}/items": {
+      "post": {
+        "operationId": "ReimbursementController_addItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddReimbursementItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add line item with bill file to DRAFT claim",
+        "tags": [
+          "reimbursements"
+        ]
+      }
+    },
+    "/api/v1/reimbursements/{id}/items/{itemId}": {
+      "delete": {
+        "operationId": "ReimbursementController_removeItem",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove line item from DRAFT claim",
+        "tags": [
+          "reimbursements"
+        ]
+      }
+    },
+    "/api/v1/reimbursements/{id}/submit": {
+      "post": {
+        "operationId": "ReimbursementController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit DRAFT claim for Manager -> Admin approval",
+        "tags": [
+          "reimbursements"
+        ]
+      }
+    },
+    "/api/v1/reimbursements/{id}/items/{itemId}/approve-amount": {
+      "patch": {
+        "operationId": "ReimbursementController_updateApprovedAmount",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateApprovedAmountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Adjust item approved amount (mandatory remark on reduction)",
+        "tags": [
+          "reimbursements"
+        ]
+      }
+    },
+    "/api/v1/reimbursements/{id}/cancel": {
+      "post": {
+        "operationId": "ReimbursementController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel own DRAFT or pending claim",
+        "tags": [
+          "reimbursements"
+        ]
+      }
+    },
+    "/api/v1/reimbursements/{id}/items/{itemId}/bill-url": {
+      "get": {
+        "operationId": "ReimbursementController_getBillUrl",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get short-lived signed URL for claim item bill",
+        "tags": [
+          "reimbursements"
+        ]
+      }
+    },
+    "/api/v1/reimbursements/{id}/mark-paid": {
+      "post": {
+        "operationId": "ReimbursementController_markPaid",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPaidDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark single APPROVED claim PAID (HR/Admin, not in payroll)",
+        "tags": [
+          "reimbursements"
+        ]
+      }
+    },
+    "/api/v1/salary-structures": {
+      "get": {
+        "operationId": "SalaryStructuresController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List versioned salary structures (HR only)",
+        "tags": [
+          "salary-structures"
+        ]
+      },
+      "post": {
+        "operationId": "SalaryStructuresController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSalaryStructureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create new effective-dated salary structure version (HR only)",
+        "tags": [
+          "salary-structures"
+        ]
+      }
+    },
+    "/api/v1/salary-structures/{id}": {
+      "get": {
+        "operationId": "SalaryStructuresController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get salary structure by ID (HR only)",
+        "tags": [
+          "salary-structures"
+        ]
+      }
+    },
+    "/api/v1/payroll/runs": {
+      "get": {
+        "operationId": "PayrollController_listRuns",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List payroll runs (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      },
+      "post": {
+        "operationId": "PayrollController_createRun",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePayrollRunDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create DRAFT payroll run for month/year (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/runs/{id}": {
+      "get": {
+        "operationId": "PayrollController_getRun",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get payroll run and items (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/runs/{id}/recalculate": {
+      "post": {
+        "operationId": "PayrollController_recalculateRun",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recalculate DRAFT payroll run (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/runs/{id}/checks": {
+      "get": {
+        "operationId": "PayrollController_getRunChecks",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Run pre-lock validation checks (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/items/{id}": {
+      "patch": {
+        "operationId": "PayrollController_updateItem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePayrollItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update DRAFT payroll item deductions (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/adjustments": {
+      "get": {
+        "operationId": "PayrollController_listAdjustments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List payroll adjustments and unresolved markers (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      },
+      "post": {
+        "operationId": "PayrollController_createAdjustment",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePayrollAdjustmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create EARNING, DEDUCTION, or PAID_DAYS adjustment (HR only, OQ-12 Option A)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/adjustments/{id}": {
+      "patch": {
+        "operationId": "PayrollController_updateAdjustment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePayrollAdjustmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update unapplied adjustment or resolve 0-delta marker (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      },
+      "delete": {
+        "operationId": "PayrollController_deleteAdjustment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletePayrollAdjustmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dismiss/soft-delete unapplied adjustment with reason (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/runs/{id}/lock": {
+      "post": {
+        "operationId": "PayrollController_lockRun",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LockPayrollRunDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Atomically lock payroll run with snapshots and adjustments (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/runs/{id}/payout-sheet": {
+      "post": {
+        "operationId": "PayrollController_generatePayoutSheet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneratePayoutSheetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate validated bank payout CSV export (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/runs/{id}/payout-exports": {
+      "get": {
+        "operationId": "PayrollController_listPayoutExports",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List payout exports for run (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/runs/{id}/payout-exports/{exportId}/download": {
+      "get": {
+        "operationId": "PayrollController_downloadPayoutExport",
+        "parameters": [
+          {
+            "name": "exportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get signed download URL for payout export (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/runs/{id}/mark-paid": {
+      "post": {
+        "operationId": "PayrollController_markPaid",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPayrollPaidDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark eligible positive-net payroll items PAID and cascade reimbursements (HR only)",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/api/v1/payroll/runs/{id}/publish-payslips": {
+      "post": {
+        "operationId": "PayslipController_publishPayslips",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate and publish payslip PDFs for locked payroll run (HR only)",
+        "tags": [
+          "payslips"
+        ]
+      }
+    },
+    "/api/v1/payslips": {
+      "get": {
+        "operationId": "PayslipController_listOwn",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List own published payslips",
+        "tags": [
+          "payslips"
+        ]
+      }
+    },
+    "/api/v1/payslips/{id}/download": {
+      "get": {
+        "operationId": "PayslipController_download",
+        "parameters": [
+          {
+            "name": "disposition",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "inline",
+                "attachment"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get short-lived signed URL for own payslip PDF (or HR)",
+        "tags": [
+          "payslips"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Swadesh HRMS API",
+    "description": "Swadesh HRMS MVP REST API (v2.0 specification)",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "AuditLogListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "SettingsItemDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "object",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "updatedAt"
+        ]
+      },
+      "SettingsListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingsItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "UpdateSettingsDto": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "object",
+            "example": {
+              "geofence_radius_m": 150
+            }
+          }
+        },
+        "required": [
+          "settings"
+        ]
+      },
+      "HealthChecksDto": {
+        "type": "object",
+        "properties": {
+          "postgres": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "example": "up"
+          },
+          "redis": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "example": "up"
+          },
+          "minio": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "example": "up"
+          }
+        },
+        "required": [
+          "postgres",
+          "redis",
+          "minio"
+        ]
+      },
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "example": "ok"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-18T08:50:00.000Z"
+          },
+          "checks": {
+            "$ref": "#/components/schemas/HealthChecksDto"
+          }
+        },
+        "required": [
+          "status",
+          "timestamp",
+          "checks"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "employee_code": {
+            "type": "string",
+            "example": "ADMIN001"
+          },
+          "password": {
+            "type": "string",
+            "example": "ChangeMe123!"
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile"
+            ],
+            "default": "mobile"
+          },
+          "device_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "employee_code",
+          "password"
+        ]
+      },
+      "LoginUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "employeeCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "employeeCode",
+          "name",
+          "role"
+        ]
+      },
+      "LoginResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "tokenType": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expiresIn": {
+            "type": "number",
+            "example": 900
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Returned for mobile clients only"
+          },
+          "csrfToken": {
+            "type": "string",
+            "description": "Returned for web clients (double-submit CSRF)"
+          },
+          "mustChangePassword": {
+            "type": "boolean"
+          },
+          "locationConsentRequired": {
+            "type": "boolean"
+          },
+          "user": {
+            "$ref": "#/components/schemas/LoginUserDto"
+          }
+        },
+        "required": [
+          "accessToken",
+          "tokenType",
+          "expiresIn",
+          "mustChangePassword",
+          "locationConsentRequired",
+          "user"
+        ]
+      },
+      "RefreshDto": {
+        "type": "object",
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "description": "Required for mobile clients when refresh cookie is not used"
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile"
+            ]
+          }
+        }
+      },
+      "LogoutDto": {
+        "type": "object",
+        "properties": {
+          "refresh_token": {
+            "type": "string"
+          }
+        }
+      },
+      "MessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "old_password": {
+            "type": "string"
+          },
+          "new_password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "old_password",
+          "new_password"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "employee_code": {
+            "type": "string",
+            "example": "EMP001"
+          }
+        },
+        "required": [
+          "employee_code"
+        ]
+      },
+      "VerifyOtpDto": {
+        "type": "object",
+        "properties": {
+          "employee_code": {
+            "type": "string",
+            "example": "EMP001"
+          },
+          "otp": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "employee_code",
+          "otp"
+        ]
+      },
+      "VerifyOtpResponseDto": {
+        "type": "object",
+        "properties": {
+          "resetToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "resetToken"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "reset_token": {
+            "type": "string"
+          },
+          "new_password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reset_token",
+          "new_password"
+        ]
+      },
+      "LocationConsentResponseDto": {
+        "type": "object",
+        "properties": {
+          "locationConsentAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "locationConsentAt"
+        ]
+      },
+      "LocationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "radiusM": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "latitude",
+          "longitude",
+          "radiusM",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "LocationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreateLocationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Head Office"
+          },
+          "latitude": {
+            "type": "number",
+            "example": 22.5726
+          },
+          "longitude": {
+            "type": "number",
+            "example": 88.3639
+          },
+          "radius_m": {
+            "type": "number",
+            "default": 100
+          },
+          "is_active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "UpdateLocationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "radius_m": {
+            "type": "number"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DepartmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "DepartmentListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepartmentResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreateDepartmentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Engineering"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateDepartmentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Product Engineering"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CreateHolidayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-08-15"
+          },
+          "name": {
+            "type": "string",
+            "example": "Independence Day"
+          },
+          "location_id": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "date",
+          "name"
+        ]
+      },
+      "UpdateHolidayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "location_id": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateEmergencyContactDto": {
+        "type": "object",
+        "properties": {
+          "emergency_contact_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "emergency_contact_phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "emergency_contact_relation": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateDeviceTokenDto": {
+        "type": "object",
+        "properties": {
+          "fcm_device_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fcm_device_token"
+        ]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "employee_code": {
+            "type": "string",
+            "example": "EMP001"
+          },
+          "name": {
+            "type": "string",
+            "example": "Asha Sharma"
+          },
+          "email": {
+            "type": "string",
+            "example": "asha@company.in"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+919876543210"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "EMPLOYEE",
+              "MANAGER",
+              "HR",
+              "ADMIN"
+            ]
+          },
+          "manager_id": {
+            "type": "string"
+          },
+          "department_id": {
+            "type": "string"
+          },
+          "designation": {
+            "type": "string"
+          },
+          "primary_location_id": {
+            "type": "string"
+          },
+          "date_of_joining": {
+            "type": "string",
+            "example": "2026-01-15"
+          },
+          "date_of_exit": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "default_weekly_off_day": {
+            "type": "string",
+            "enum": [
+              "MONDAY",
+              "TUESDAY",
+              "WEDNESDAY",
+              "THURSDAY",
+              "FRIDAY",
+              "SATURDAY",
+              "SUNDAY"
+            ]
+          },
+          "emergency_contact_name": {
+            "type": "string"
+          },
+          "emergency_contact_phone": {
+            "type": "string"
+          },
+          "emergency_contact_relation": {
+            "type": "string"
+          },
+          "send_credentials": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "employee_code",
+          "name",
+          "role",
+          "department_id",
+          "primary_location_id",
+          "date_of_joining"
+        ]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "EMPLOYEE",
+              "MANAGER",
+              "HR",
+              "ADMIN"
+            ]
+          },
+          "manager_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "department_id": {
+            "type": "string"
+          },
+          "designation": {
+            "type": "string",
+            "nullable": true
+          },
+          "primary_location_id": {
+            "type": "string"
+          },
+          "date_of_joining": {
+            "type": "string"
+          },
+          "date_of_exit": {
+            "type": "string",
+            "nullable": true
+          },
+          "exit_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "default_weekly_off_day": {
+            "type": "string",
+            "enum": [
+              "MONDAY",
+              "TUESDAY",
+              "WEDNESDAY",
+              "THURSDAY",
+              "FRIDAY",
+              "SATURDAY",
+              "SUNDAY"
+            ],
+            "nullable": true
+          },
+          "emergency_contact_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "emergency_contact_phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "emergency_contact_relation": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DeactivateUserDto": {
+        "type": "object",
+        "properties": {
+          "date_of_exit": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "exit_reason": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "send_credentials": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "UpdateBankDetailsDto": {
+        "type": "object",
+        "properties": {
+          "bank_account_no": {
+            "type": "string",
+            "example": "123456789012"
+          },
+          "bank_ifsc": {
+            "type": "string",
+            "example": "HDFC0001234"
+          },
+          "bank_account_name": {
+            "type": "string",
+            "example": "Asha Sharma"
+          }
+        },
+        "required": [
+          "bank_account_no",
+          "bank_ifsc",
+          "bank_account_name"
+        ]
+      },
+      "UpdateUserLocationsDto": {
+        "type": "object",
+        "properties": {
+          "location_ids": {
+            "example": [
+              "00000000-0000-0000-0000-000000000000"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "location_ids"
+        ]
+      },
+      "UpdateDocumentMetadataDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "IDENTITY",
+              "ADDRESS_PROOF",
+              "EDUCATIONAL_CERTIFICATE",
+              "EMPLOYMENT_AGREEMENT",
+              "JOINING_DOCUMENT",
+              "OTHER"
+            ]
+          },
+          "document_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ApprovalDecisionDto": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "ReassignApprovalDto": {
+        "type": "object",
+        "properties": {
+          "assignee_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Previous manager on leave"
+          }
+        },
+        "required": [
+          "assignee_id",
+          "reason"
+        ]
+      },
+      "PunchDto": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "example": 22.5726
+          },
+          "lng": {
+            "type": "number",
+            "example": 88.3639
+          },
+          "accuracy_m": {
+            "type": "number",
+            "example": 15
+          },
+          "captured_at": {
+            "type": "string",
+            "example": "2026-12-22T09:30:00.000Z"
+          },
+          "device_id": {
+            "type": "string"
+          },
+          "is_mock": {
+            "type": "boolean",
+            "example": false
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "APP",
+              "WEB"
+            ],
+            "default": "APP"
+          },
+          "play_integrity_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lat",
+          "lng",
+          "accuracy_m",
+          "captured_at",
+          "is_mock"
+        ]
+      },
+      "AttendanceRecordDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "employeeCode": {
+            "type": "string"
+          },
+          "employeeName": {
+            "type": "string"
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-22"
+          },
+          "checkInAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkInLocationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkInDistanceM": {
+            "type": "number",
+            "nullable": true
+          },
+          "checkOutAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkOutLocationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkOutDistanceM": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PRESENT",
+              "HALF_DAY",
+              "ABSENT",
+              "LEAVE",
+              "WEEKOFF",
+              "HOLIDAY"
+            ]
+          },
+          "workedMinutes": {
+            "type": "number"
+          },
+          "missedCheckOut": {
+            "type": "boolean"
+          },
+          "workedOnNonWorkingDay": {
+            "type": "boolean"
+          },
+          "isMockLocationFlag": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "date",
+          "status",
+          "workedMinutes",
+          "missedCheckOut",
+          "workedOnNonWorkingDay",
+          "isMockLocationFlag",
+          "source"
+        ]
+      },
+      "AttendanceSummaryDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string"
+          },
+          "present": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "weekoff": {
+            "type": "number"
+          },
+          "holiday": {
+            "type": "number"
+          },
+          "missedCheckOut": {
+            "type": "number"
+          },
+          "workedOnNonWorkingDay": {
+            "type": "number"
+          },
+          "totalWorkedMinutes": {
+            "type": "number"
+          },
+          "totalWorkedHours": {
+            "type": "number"
+          },
+          "attendancePct": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "month",
+          "asOf",
+          "present",
+          "halfDay",
+          "absent",
+          "leave",
+          "weekoff",
+          "holiday",
+          "missedCheckOut",
+          "workedOnNonWorkingDay",
+          "totalWorkedMinutes",
+          "totalWorkedHours",
+          "attendancePct"
+        ]
+      },
+      "CorrectAttendanceDto": {
+        "type": "object",
+        "properties": {
+          "check_in_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "check_out_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PRESENT",
+              "HALF_DAY",
+              "ABSENT",
+              "LEAVE",
+              "WEEKOFF",
+              "HOLIDAY"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "example": "Missed check-out verified by manager"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreateCorrectionDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-20"
+          },
+          "requested_check_in": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-20T03:30:00.000Z"
+          },
+          "requested_check_out": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-20T12:30:00.000Z"
+          },
+          "reason": {
+            "type": "string",
+            "example": "GPS unavailable at client site"
+          }
+        },
+        "required": [
+          "date",
+          "reason"
+        ]
+      },
+      "CreateLeaveTypeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "CL"
+          },
+          "name": {
+            "type": "string",
+            "example": "Casual Leave"
+          },
+          "annual_quota": {
+            "type": "number",
+            "example": 12
+          },
+          "accrual_frequency": {
+            "type": "string",
+            "enum": [
+              "ANNUAL",
+              "MONTHLY"
+            ]
+          },
+          "is_paid": {
+            "type": "boolean",
+            "default": true
+          },
+          "is_quota_limited": {
+            "type": "boolean",
+            "default": true
+          },
+          "carry_forward_max": {
+            "type": "number",
+            "default": 0
+          },
+          "allow_half_day": {
+            "type": "boolean",
+            "default": true
+          },
+          "requires_attachment_after_days": {
+            "type": "number",
+            "nullable": true,
+            "example": 2
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "annual_quota",
+          "accrual_frequency",
+          "is_paid",
+          "is_quota_limited"
+        ]
+      },
+      "UpdateLeaveTypeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "annual_quota": {
+            "type": "number"
+          },
+          "accrual_frequency": {
+            "type": "string",
+            "enum": [
+              "ANNUAL",
+              "MONTHLY"
+            ]
+          },
+          "is_paid": {
+            "type": "boolean"
+          },
+          "is_quota_limited": {
+            "type": "boolean"
+          },
+          "carry_forward_max": {
+            "type": "number"
+          },
+          "allow_half_day": {
+            "type": "boolean"
+          },
+          "requires_attachment_after_days": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "AdjustLeaveBalanceDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string"
+          },
+          "leave_type_id": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          },
+          "delta": {
+            "type": "number",
+            "example": 2
+          },
+          "reason": {
+            "type": "string",
+            "example": "Manual opening adjustment"
+          }
+        },
+        "required": [
+          "user_id",
+          "leave_type_id",
+          "year",
+          "delta",
+          "reason"
+        ]
+      },
+      "CreateLeaveRequestDto": {
+        "type": "object",
+        "properties": {
+          "leave_type_id": {
+            "type": "string"
+          },
+          "from_date": {
+            "type": "string",
+            "example": "2026-12-30"
+          },
+          "to_date": {
+            "type": "string",
+            "example": "2027-01-02"
+          },
+          "is_half_day": {
+            "type": "boolean",
+            "default": false
+          },
+          "half_day_session": {
+            "type": "string",
+            "enum": [
+              "FIRST",
+              "SECOND"
+            ],
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "example": "Family function"
+          },
+          "attachment_file_id": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "leave_type_id",
+          "from_date",
+          "to_date",
+          "reason"
+        ]
+      },
+      "RevokeLeaveDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Employee cancelled travel plans"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreateWeekoffRequestDto": {
+        "type": "object",
+        "properties": {
+          "weekoff_date": {
+            "type": "string",
+            "example": "2026-12-26"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Need Saturday off for family travel"
+          }
+        },
+        "required": [
+          "weekoff_date",
+          "reason"
+        ]
+      },
+      "RevokeWeekoffDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Schedule changed; restoring baseline Sunday off"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreateReimbursementDto": {
+        "type": "object",
+        "properties": {
+          "from_date": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to_date": {
+            "type": "string",
+            "example": "2026-12-15"
+          }
+        },
+        "required": [
+          "from_date",
+          "to_date"
+        ]
+      },
+      "MarkPaidBulkDto": {
+        "type": "object",
+        "properties": {
+          "claim_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "payment_ref": {
+            "type": "string",
+            "example": "BATCH-20261222-01"
+          },
+          "paid_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_ids",
+          "payment_ref"
+        ]
+      },
+      "AddReimbursementItemDto": {
+        "type": "object",
+        "properties": {
+          "expense_date": {
+            "type": "string",
+            "example": "2026-12-05"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "Travel",
+              "Food",
+              "Accommodation",
+              "Fuel",
+              "Other"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "example": "Client visit cab fare"
+          },
+          "original_amount": {
+            "type": "number",
+            "example": 125000,
+            "description": "Integer paise"
+          },
+          "bill_file_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expense_date",
+          "category",
+          "description",
+          "original_amount",
+          "bill_file_id"
+        ]
+      },
+      "UpdateApprovedAmountDto": {
+        "type": "object",
+        "properties": {
+          "approved_amount": {
+            "type": "number",
+            "example": 100000,
+            "description": "Integer paise"
+          },
+          "approval_remark": {
+            "type": "string",
+            "example": "Partial bill eligible under policy"
+          }
+        },
+        "required": [
+          "approved_amount"
+        ]
+      },
+      "MarkPaidDto": {
+        "type": "object",
+        "properties": {
+          "payment_ref": {
+            "type": "string",
+            "example": "UTR-20261222-001"
+          },
+          "paid_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_ref"
+        ]
+      },
+      "AllowanceItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Special Allowance"
+          },
+          "amount_paise": {
+            "type": "number",
+            "example": 500000,
+            "description": "Monthly amount in integer paise"
+          }
+        },
+        "required": [
+          "name",
+          "amount_paise"
+        ]
+      },
+      "CreateSalaryStructureDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effective_from": {
+            "type": "string",
+            "example": "2026-04-01"
+          },
+          "basic": {
+            "type": "number",
+            "example": 3000000,
+            "description": "Basic monthly pay in paise"
+          },
+          "hra": {
+            "type": "number",
+            "example": 1500000,
+            "description": "HRA monthly pay in paise"
+          },
+          "other_allowances": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllowanceItemDto"
+            }
+          },
+          "pf_applicable": {
+            "type": "boolean",
+            "default": false
+          },
+          "esi_applicable": {
+            "type": "boolean",
+            "default": false
+          },
+          "pt_applicable": {
+            "type": "boolean",
+            "default": false
+          },
+          "pf_monthly": {
+            "type": "number",
+            "default": 0,
+            "description": "HR-entered monthly PF in paise"
+          },
+          "esi_monthly": {
+            "type": "number",
+            "default": 0,
+            "description": "HR-entered monthly ESI in paise"
+          },
+          "pt_monthly": {
+            "type": "number",
+            "default": 0,
+            "description": "HR-entered monthly PT in paise"
+          },
+          "tds_monthly": {
+            "type": "number",
+            "default": 0,
+            "description": "HR-entered monthly TDS in paise"
+          }
+        },
+        "required": [
+          "user_id",
+          "effective_from",
+          "basic",
+          "hra"
+        ]
+      },
+      "CreatePayrollRunDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "number",
+            "example": 4
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          }
+        },
+        "required": [
+          "month",
+          "year"
+        ]
+      },
+      "DeductionItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Loan Recovery"
+          },
+          "amount_paise": {
+            "type": "number",
+            "example": 50000,
+            "description": "Amount in integer paise"
+          }
+        },
+        "required": [
+          "name",
+          "amount_paise"
+        ]
+      },
+      "UpdatePayrollItemDto": {
+        "type": "object",
+        "properties": {
+          "pf_paise": {
+            "type": "number",
+            "description": "PF deduction in paise"
+          },
+          "esi_paise": {
+            "type": "number",
+            "description": "ESI deduction in paise"
+          },
+          "pt_paise": {
+            "type": "number",
+            "description": "PT deduction in paise"
+          },
+          "tds_paise": {
+            "type": "number",
+            "description": "TDS deduction in paise"
+          },
+          "other_deductions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeductionItemDto"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "example": "Updated TDS per declaration"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreatePayrollAdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source_run_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Locked source run for post-lock carry-forward"
+          },
+          "target_run_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Target DRAFT run"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "EARNING",
+              "DEDUCTION",
+              "PAID_DAYS"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "description": "Signed amount in paise (positive) for EARNING/DEDUCTION. Ignored/forbidden for PAID_DAYS."
+          },
+          "paid_days_delta": {
+            "type": "string",
+            "example": "1.00",
+            "description": "Signed day fraction (max 2 decimals, non-zero) required for PAID_DAYS"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Missed punch corrected after April lock"
+          }
+        },
+        "required": [
+          "user_id",
+          "kind",
+          "reason"
+        ]
+      },
+      "UpdatePayrollAdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "paid_days_delta": {
+            "type": "string",
+            "example": "1.00",
+            "description": "Signed day fraction (max 2 decimals, non-zero) for PAID_DAYS"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount in paise for EARNING/DEDUCTION"
+          },
+          "target_run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Resolved post-lock placeholder marker"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "DeletePayrollAdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Correction kept PRESENT -> PRESENT, zero paid-day impact"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "LockPayrollRunDto": {
+        "type": "object",
+        "properties": {
+          "lock_override_reason": {
+            "type": "string",
+            "example": "Verified negative net / pending items manually"
+          }
+        }
+      },
+      "GeneratePayoutSheetDto": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "default": "csv"
+          },
+          "payment_mode": {
+            "type": "string",
+            "enum": [
+              "NEFT",
+              "IMPS"
+            ],
+            "default": "NEFT"
+          }
+        }
+      },
+      "MarkPayrollPaidDto": {
+        "type": "object",
+        "properties": {
+          "item_ids": {
+            "description": "Optional subset of payroll_item IDs; omit to mark all eligible UNPAID items",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "utr": {
+            "type": "string",
+            "example": "UTR202612290001"
+          },
+          "paid_at": {
+            "type": "string",
+            "example": "2026-12-29T10:00:00.000Z"
+          }
+        }
+      }
+    }
+  }
+}

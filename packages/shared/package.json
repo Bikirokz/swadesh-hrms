@@ -1,0 +1,33 @@
+{
+  "name": "@hrms/shared",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./generated/ts": {
+      "types": "./dist/generated/ts/index.d.ts",
+      "default": "./dist/generated/ts/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test test/shared-validation.spec.ts",
+    "codegen:clients": "tsx scripts/codegen-clients.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.13.8",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@openapitools/openapi-generator-cli": "^2.20.2",
+    "openapi-typescript": "^7.6.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
