@@ -104,13 +104,14 @@
 - **Status:** OPEN (Blocking production release)
 
 ### OQ-12
-- **Date:** 2026-12-18
-- **Phase:** Phase 6 (Sections 7.5, 19) — **Owner decision required before Phase 6**
+- **Date:** 2026-12-18 (Decided 2026-12-29)
+- **Phase:** Phase 6 (Sections 7.5, 19) — **Owner decision recorded**
 - **Question:** Payroll edge cases: confirm the net-pay formula; employee in scope with no effective salary structure; negative net pay; and the proposed `PAID_DAYS` adjustment valuation for post-lock corrections.
-- **Options considered:** (A) Net-pay formula & blocking treatment per Section 7.5 + proposed source-snapshot `PAID_DAYS` carry-forward valuation; (B) Alternative proration/valuation rules.
-- **Default used meanwhile:** Net-pay formula and blocking treatment as in 7.5; negative net is never exported. The `PAID_DAYS` rules in 7.5 clarification 3 are the proposed implementation default and require project-owner sign-off before Phase 6; until approved, post-lock `PAID_DAYS` carry-forward is blocked rather than guessed.
+- **Options considered:** (A) Source-snapshot calendar-day rate `round_half_up((sum(source salary_snapshot monthly earnings) ÷ source calendar_days) × paid_days_delta)` in paise; (B) Target-month rate; (C) Per-component delta replay; (D) Manual HR-entered amount only.
+- **Default used meanwhile:** Option A proposed in Section 7.5 clarification 3.
 - **Impact if the default is wrong:** Payroll math and carry-forward valuation in Phase 6 would need revision.
-- **Status:** OPEN (Blocking Phase 6 post-lock `PAID_DAYS` carry-forward)
+- **Decision (2026-12-29):** Project Owner approved **Option A** and confirmed: (1) `net_pay = gross − total_deductions + reimbursements_added`; (2) missing effective salary structure is a **hard lock blocker** (cannot override); (3) negative net pay requires an audited lock override with mandatory reason and negative-net employees must **never** appear in bank payout exports or be marked paid; (4) zero-delta `PAID_DAYS` placeholder markers must be resolved or dismissed before locking; (5) post-lock `PAID_DAYS` uses source locked `salary_snapshot` and source `calendar_days` (missing snapshot/calendar days is a hard blocker); positive and negative adjustments apply exactly once; locked source payrolls stay immutable.
+- **Status:** DECIDED (2026-12-29) — Project Owner formal sign-off (see `docs/plans/phase-6.md` Section 3).
 
 ### OQ-13
 - **Date:** 2026-12-18
@@ -131,13 +132,13 @@
 - **Status:** OPEN
 
 ### OQ-15
-- **Date:** 2026-12-18
+- **Date:** 2026-12-18 (Decided 2026-12-22)
 - **Phase:** Phase 2 (Sections 3, 7.6, 19)
 - **Question:** Which XLSX library?
 - **Options considered:** Evaluate `exceljs` vs `xlsx` (SheetJS) vs `write-excel-file` in Phase 2 ADR.
 - **Default used meanwhile:** Decided by ADR in Phase 2 before installation.
 - **Impact if the default is wrong:** None in Phase 0–1; chosen before Phase 2 report implementation.
-- **Status:** OPEN
+- **Status:** DECIDED (2026-12-22) — Project Owner accepted **`exceljs`** via `docs/adr/ADR-0005-xlsx-export-library.md`.
 
 ### OQ-16
 - **Date:** 2026-12-18

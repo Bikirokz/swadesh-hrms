@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-18  
 **Phase:** Phase 0 — Foundation  
-**Status:** PROPOSED (Awaiting Project Owner Approval Before Installation)  
+**Status:** ACCEPTED (Approved by Project Owner 2026-12-18)  
 **Governing Rules:** `HRMS_MVP_Master_Roadmap_v2.0.md` Sections 3, 4, 6.1, 9, 18.5; `docs/plans/phase-0.md` Section 6
 
 ---

@@ -266,8 +266,8 @@ All container images and Dockerfile base images use explicitly pinned, compatibl
 | --- | --- | --- |
 | `postgres` | `postgres:16.8-alpine` | Satisfies PostgreSQL 15+ requirement (Section 3); pinned patch release on Alpine. |
 | `redis` | `redis:7.4.0-alpine` | Compatible with BullMQ and `ioredis`; pinned patch release on Alpine. |
-| `minio` | `quay.io/minio/minio:RELEASE.2025-10-15T17-29-55Z` | Immutable MinIO release tag (uses `quay.io/minio` upstream registry). |
-| `minio-init` | `quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z` | Immutable MinIO Client release tag matching `minio` server API. |
+| `minio` | `coollabsio/minio:RELEASE.2025-10-15T17-29-55Z` | Immutable MinIO release tag (replaces `quay.io/minio`, which returned `401 Unauthorized` on anonymous pull). |
+| `minio-init` | `coollabsio/minio:RELEASE.2025-10-15T17-29-55Z` | Same verified image (bundles `mc`); runs bucket & SSE-S3 initialization. |
 | `mailpit` | `axllent/mailpit:v1.24.2` | Pinned Mailpit patch release for local SMTP + web UI testing. |
 | `api` / `web` base image | `node:22.16.0-alpine3.22` | Pinned Node 22 LTS Alpine image matching `.nvmrc` (`22.16.0`). |
 
@@ -279,8 +279,8 @@ Every container health check uses a binary verified to exist inside its selected
 | --- | --- | --- | --- | --- |
 | `postgres` | `postgres:16.8-alpine` | `127.0.0.1:5432:5432` | `["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]` (`interval: 5s, timeout: 3s, retries: 10`) | Uses native `pg_isready`; `TZ=UTC` enforced (Section 4). |
 | `redis` | `redis:7.4.0-alpine` | `127.0.0.1:6379:6379` | `["CMD", "redis-cli", "ping"]` (`interval: 5s, timeout: 3s, retries: 10`) | Uses native `redis-cli`; AOF persistence enabled (`--appendonly yes`). |
-| `minio` | `quay.io/minio/minio:RELEASE.2025-10-15T17-29-55Z` | `127.0.0.1:9000:9000` (S3), `127.0.0.1:9001:9001` (Console) | `["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /minio/health/live HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]` *(fallback verified in Section 7.4 if UBI-micro omits `/dev/tcp`: wait via `minio-init` `mc` polling)* | `curl` and `wget` are absent on MinIO UBI-micro images, so `curl` is not used. |
-| `minio-init` | `quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z` | — (run-once init) | Depends on `minio` healthy/started | Polls `mc alias set local http://minio:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"` until ready, creates private bucket (`${S3_BUCKET}`), sets anonymous access `none`, enables default SSE-S3 encryption (`mc encrypt set sse-s3`), and exits `0`. |
+| `minio` | `coollabsio/minio:RELEASE.2025-10-15T17-29-55Z` | `127.0.0.1:9000:9000` (S3), `127.0.0.1:9001:9001` (Console) | `["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /minio/health/live HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && IFS= read -r line <&3 && [[ \"$$line\" == *\"200 OK\"* ]]"]` | `curl`, `wget`, and `grep` are absent; uses `/bin/bash` `/dev/tcp` + builtin pattern match and `MINIO_KMS_SECRET_KEY`. |
+| `minio-init` | `coollabsio/minio:RELEASE.2025-10-15T17-29-55Z` | — (run-once init) | Depends on `minio` healthy | Runs `mc alias set`, `mc mb --ignore-existing`, `mc anonymous set none`, `mc encrypt set sse-s3`, `mc encrypt info`, and exits `0`. |
 | `mailpit` | `axllent/mailpit:v1.24.2` | `127.0.0.1:1025:1025` (SMTP), `127.0.0.1:8025:8025` (UI) | `["CMD", "/mailpit", "readyz"]` (`interval: 5s, timeout: 3s, retries: 10`) | Uses Mailpit's native Go `/mailpit readyz` subcommand (`curl`/`wget` are not packaged in `axllent/mailpit`). |
 | `api` | Build `./apps/api/Dockerfile` | `127.0.0.1:3001:3001` | `["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]` | Uses Node 22 built-in `fetch`; depends on `postgres`, `redis`, `minio`, `minio-init` (`service_completed_successfully`), `mailpit`. |
 | `web` | Build `./apps/web/Dockerfile` | `127.0.0.1:3000:3000` | `["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]` | Uses Node 22 built-in `fetch`; depends on `api` healthy. |
