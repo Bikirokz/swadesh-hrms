@@ -1,0 +1,873 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Enums (Roadmap Section 5 & v2.0)
+// ============================================================================
+
+enum Role {
+  EMPLOYEE
+  MANAGER
+  HR
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum WeekDay {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum AttendanceStatus {
+  PRESENT
+  HALF_DAY
+  ABSENT
+  LEAVE
+  WEEKOFF
+  HOLIDAY
+}
+
+enum AttendanceSource {
+  APP
+  WEB
+  ADMIN_CORRECTION
+}
+
+enum CorrectionStatus {
+  PENDING_MANAGER
+  PENDING_HR
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum AccrualFrequency {
+  ANNUAL
+  MONTHLY
+}
+
+enum HalfDaySession {
+  FIRST
+  SECOND
+}
+
+enum LeaveStatus {
+  PENDING_MANAGER
+  PENDING_HR
+  APPROVED
+  REJECTED
+  CANCELLED
+  REVOKED
+}
+
+enum WeekoffStatus {
+  PENDING_HR
+  APPROVED
+  REJECTED
+  CANCELLED
+  REVOKED
+}
+
+enum ApprovalEntityType {
+  LEAVE
+  WEEKOFF
+  REIMBURSEMENT
+  ATTENDANCE_CORRECTION
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum ApprovalStepRole {
+  MANAGER
+  HR
+  ADMIN
+}
+
+enum ApprovalDecision {
+  PENDING
+  APPROVED
+  REJECTED
+  SKIPPED
+}
+
+enum PayrollRunStatus {
+  DRAFT
+  LOCKED
+  PUBLISHED
+}
+
+enum PayrollAdjustmentKind {
+  EARNING
+  DEDUCTION
+  PAID_DAYS
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+}
+
+enum ReimbursementStatus {
+  DRAFT
+  SUBMITTED
+  MANAGER_APPROVED
+  APPROVED
+  REJECTED
+  PAID
+  CANCELLED
+}
+
+enum EmployeeDocumentCategory {
+  IDENTITY
+  ADDRESS_PROOF
+  EDUCATIONAL_CERTIFICATE
+  EMPLOYMENT_AGREEMENT
+  JOINING_DOCUMENT
+  OTHER
+}
+
+enum FilePurpose {
+  LEAVE_ATTACHMENT
+  REIMBURSEMENT_BILL
+  PAYSLIP
+  PAYOUT_EXPORT
+  EMPLOYEE_DOCUMENT
+}
+
+// ============================================================================
+// Org and Users
+// ============================================================================
+
+model Location {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  latitude  Float
+  longitude Float
+  radiusM   Int       @default(100) @map("radius_m")
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  primaryUsers      User[]         @relation("PrimaryLocation")
+  userLocations     UserLocation[]
+  holidays          Holiday[]
+  checkInAttendance Attendance[]   @relation("CheckInLocation")
+  checkOutAttendance Attendance[]  @relation("CheckOutLocation")
+
+  @@map("locations")
+}
+
+model Department {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String    @unique
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  users User[]
+
+  @@map("departments")
+}
+
+model User {
+  id                       String     @id @default(uuid()) @db.Uuid
+  employeeCode             String     @unique @map("employee_code")
+  name                     String
+  email                    String?
+  phone                    String?
+  passwordHash             String     @map("password_hash")
+  role                     Role
+  managerId                String?    @map("manager_id") @db.Uuid
+  departmentId             String     @map("department_id") @db.Uuid
+  designation              String?
+  primaryLocationId        String     @map("primary_location_id") @db.Uuid
+  dateOfJoining            DateTime   @map("date_of_joining") @db.Date
+  dateOfExit               DateTime?  @map("date_of_exit") @db.Date
+  exitReason               String?    @map("exit_reason")
+  defaultWeeklyOffDay      WeekDay?   @map("default_weekly_off_day")
+  status                   UserStatus @default(ACTIVE)
+  mustChangePassword       Boolean    @default(true) @map("must_change_password")
+  failedAttempts           Int        @default(0) @map("failed_attempts")
+  lockedUntil              DateTime?  @map("locked_until") @db.Timestamptz(6)
+  bankAccountNoEnc         String?    @map("bank_account_no_enc")
+  bankIfsc                 String?    @map("bank_ifsc")
+  bankAccountName          String?    @map("bank_account_name")
+  bankDetailsUpdatedAt     DateTime?  @map("bank_details_updated_at") @db.Timestamptz(6)
+  deviceIdBound            String?    @map("device_id_bound")
+  fcmDeviceToken           String?    @map("fcm_device_token")
+  locationConsentAt        DateTime?  @map("location_consent_at") @db.Timestamptz(6)
+  emergencyContactName     String?    @map("emergency_contact_name")
+  emergencyContactPhone    String?    @map("emergency_contact_phone")
+  emergencyContactRelation String?    @map("emergency_contact_relation")
+  createdAt                DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt                DateTime?  @map("deleted_at") @db.Timestamptz(6)
+
+  manager         User?      @relation("ManagerReports", fields: [managerId], references: [id])
+  directReports   User[]     @relation("ManagerReports")
+  department      Department @relation(fields: [departmentId], references: [id])
+  primaryLocation Location   @relation("PrimaryLocation", fields: [primaryLocationId], references: [id])
+
+  extraLocations        UserLocation[]
+  refreshTokens         RefreshToken[]
+  passwordResets        PasswordReset[]
+  attendance            Attendance[]
+  attendanceCorrections AttendanceCorrection[]
+  leaveBalances         LeaveBalance[]
+  leaveRequests         LeaveRequest[]
+  weekoffRequests       WeekoffRequest[]
+  weekoffAssignments    WeekoffAssignment[]
+  requestedApprovals    Approval[]             @relation("ApprovalRequester")
+  assignedSteps         ApprovalStep[]         @relation("ApprovalAssignee")
+  decidedSteps          ApprovalStep[]         @relation("ApprovalDecider")
+  salaryStructures      SalaryStructure[]
+  createdPayrollRuns    PayrollRun[]           @relation("PayrollRunCreator")
+  payrollItems          PayrollItem[]
+  payrollAdjustments    PayrollAdjustment[]    @relation("AdjustmentEmployee")
+  createdAdjustments    PayrollAdjustment[]    @relation("AdjustmentCreator")
+  generatedExports      PayoutExport[]
+  reimbursementClaims   ReimbursementClaim[]   @relation("ReimbursementOwner")
+  paidClaims            ReimbursementClaim[]   @relation("ReimbursementPayer")
+  employeeDocuments     EmployeeDocument[]     @relation("DocumentEmployee")
+  uploadedDocuments     EmployeeDocument[]     @relation("DocumentUploader")
+  ownedFiles            FileObject[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+
+  @@index([employeeCode])
+  @@index([departmentId, status])
+  @@map("users")
+}
+
+model UserLocation {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  locationId String    @map("location_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id])
+  location Location @relation(fields: [locationId], references: [id])
+
+  @@unique([userId, locationId])
+  @@map("user_locations")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @map("token_hash")
+  deviceId  String?   @map("device_id")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, familyId])
+  @@map("refresh_tokens")
+}
+
+model PasswordReset {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  otpHash        String    @map("otp_hash")
+  attempts       Int       @default(0)
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(6)
+  verifiedAt     DateTime? @map("verified_at") @db.Timestamptz(6)
+  resetTokenHash String?   @map("reset_token_hash")
+  usedAt         DateTime? @map("used_at") @db.Timestamptz(6)
+  channel        String
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, expiresAt])
+  @@map("password_resets")
+}
+
+// ============================================================================
+// Attendance
+// ============================================================================
+
+model Attendance {
+  id                    String           @id @default(uuid()) @db.Uuid
+  userId                String           @map("user_id") @db.Uuid
+  date                  DateTime         @db.Date
+  checkInAt             DateTime?        @map("check_in_at") @db.Timestamptz(6)
+  checkInLat            Float?           @map("check_in_lat")
+  checkInLng            Float?           @map("check_in_lng")
+  checkInAccuracyM      Float?           @map("check_in_accuracy_m")
+  checkInLocationId     String?          @map("check_in_location_id") @db.Uuid
+  checkInDistanceM      Float?           @map("check_in_distance_m")
+  checkOutAt            DateTime?        @map("check_out_at") @db.Timestamptz(6)
+  checkOutLat           Float?           @map("check_out_lat")
+  checkOutLng           Float?           @map("check_out_lng")
+  checkOutAccuracyM     Float?           @map("check_out_accuracy_m")
+  checkOutLocationId    String?          @map("check_out_location_id") @db.Uuid
+  checkOutDistanceM     Float?           @map("check_out_distance_m")
+  status                AttendanceStatus
+  workedMinutes         Int              @default(0) @map("worked_minutes")
+  missedCheckOut        Boolean          @default(false) @map("missed_check_out")
+  workedOnNonWorkingDay Boolean          @default(false) @map("worked_on_non_working_day")
+  isMockLocationFlag    Boolean          @default(false) @map("is_mock_location_flag")
+  deviceId              String?          @map("device_id")
+  source                AttendanceSource
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt             DateTime?        @map("deleted_at") @db.Timestamptz(6)
+
+  user             User      @relation(fields: [userId], references: [id])
+  checkInLocation  Location? @relation("CheckInLocation", fields: [checkInLocationId], references: [id])
+  checkOutLocation Location? @relation("CheckOutLocation", fields: [checkOutLocationId], references: [id])
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@index([date, status])
+  @@map("attendance")
+}
+
+model AttendanceCorrection {
+  id                String           @id @default(uuid()) @db.Uuid
+  userId            String           @map("user_id") @db.Uuid
+  date              DateTime         @db.Date
+  requestedCheckIn  DateTime?        @map("requested_check_in") @db.Timestamptz(6)
+  requestedCheckOut DateTime?        @map("requested_check_out") @db.Timestamptz(6)
+  reason            String
+  status            CorrectionStatus
+  approvalId        String?          @map("approval_id") @db.Uuid
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt         DateTime?        @map("deleted_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, date])
+  @@map("attendance_corrections")
+}
+
+model Holiday {
+  id         String    @id @default(uuid()) @db.Uuid
+  date       DateTime  @db.Date
+  name       String
+  locationId String?   @map("location_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  location Location? @relation(fields: [locationId], references: [id])
+
+  @@index([date])
+  @@map("holidays")
+}
+
+// ============================================================================
+// Leave
+// ============================================================================
+
+model LeaveType {
+  id                          String           @id @default(uuid()) @db.Uuid
+  code                        String           @unique
+  name                        String
+  annualQuota                 Decimal          @map("annual_quota") @db.Decimal(5, 2)
+  accrualFrequency            AccrualFrequency @map("accrual_frequency")
+  isPaid                      Boolean          @map("is_paid")
+  isQuotaLimited              Boolean          @map("is_quota_limited")
+  carryForwardMax             Decimal          @default(0) @map("carry_forward_max") @db.Decimal(5, 2)
+  allowHalfDay                Boolean          @default(true) @map("allow_half_day")
+  requiresAttachmentAfterDays Int?             @map("requires_attachment_after_days")
+  createdAt                   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt                   DateTime?        @map("deleted_at") @db.Timestamptz(6)
+
+  balances LeaveBalance[]
+  requests LeaveRequest[]
+
+  @@map("leave_types")
+}
+
+model LeaveBalance {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  leaveTypeId String    @map("leave_type_id") @db.Uuid
+  year        Int
+  opening     Decimal   @default(0) @db.Decimal(6, 2)
+  accrued     Decimal   @default(0) @db.Decimal(6, 2)
+  used        Decimal   @default(0) @db.Decimal(6, 2)
+  pending     Decimal   @default(0) @db.Decimal(6, 2)
+  adjusted    Decimal   @default(0) @db.Decimal(6, 2)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user      User      @relation(fields: [userId], references: [id])
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id])
+
+  @@unique([userId, leaveTypeId, year])
+  @@map("leave_balances")
+}
+
+model LeaveRequest {
+  id               String          @id @default(uuid()) @db.Uuid
+  userId           String          @map("user_id") @db.Uuid
+  leaveTypeId      String          @map("leave_type_id") @db.Uuid
+  fromDate         DateTime        @map("from_date") @db.Date
+  toDate           DateTime        @map("to_date") @db.Date
+  isHalfDay        Boolean         @default(false) @map("is_half_day")
+  halfDaySession   HalfDaySession? @map("half_day_session")
+  days             Decimal         @db.Decimal(5, 2)
+  reason           String
+  attachmentFileId String?         @map("attachment_file_id") @db.Uuid
+  status           LeaveStatus
+  approvalId       String?         @map("approval_id") @db.Uuid
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt        DateTime?       @map("deleted_at") @db.Timestamptz(6)
+
+  user           User                      @relation(fields: [userId], references: [id])
+  leaveType      LeaveType                 @relation(fields: [leaveTypeId], references: [id])
+  attachmentFile FileObject?               @relation(fields: [attachmentFileId], references: [id])
+  allocations    LeaveRequestAllocation[]
+
+  @@index([userId, status])
+  @@map("leave_requests")
+}
+
+model LeaveRequestAllocation {
+  id        String    @id @default(uuid()) @db.Uuid
+  requestId String    @map("request_id") @db.Uuid
+  year      Int
+  days      Decimal   @db.Decimal(5, 2)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  request LeaveRequest @relation(fields: [requestId], references: [id])
+
+  @@unique([requestId, year])
+  @@map("leave_request_allocations")
+}
+
+// ============================================================================
+// Week-off
+// ============================================================================
+
+model WeekoffRequest {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @map("user_id") @db.Uuid
+  weekStartDate DateTime      @map("week_start_date") @db.Date
+  weekoffDate   DateTime      @map("weekoff_date") @db.Date
+  replacesDate  DateTime      @map("replaces_date") @db.Date
+  reason        String
+  status        WeekoffStatus
+  approvalId    String?       @map("approval_id") @db.Uuid
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt     DateTime?     @map("deleted_at") @db.Timestamptz(6)
+
+  user        User                @relation(fields: [userId], references: [id])
+  assignments WeekoffAssignment[]
+
+  @@index([userId, weekStartDate])
+  @@map("weekoff_requests")
+}
+
+model WeekoffAssignment {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  date            DateTime  @db.Date
+  sourceRequestId String?   @map("source_request_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user          User            @relation(fields: [userId], references: [id])
+  sourceRequest WeekoffRequest? @relation(fields: [sourceRequestId], references: [id])
+
+  @@unique([userId, date])
+  @@map("weekoff_assignments")
+}
+
+model WeekoffPolicy {
+  id                 String    @id @default(uuid()) @db.Uuid
+  maxPerWeek         Int       @default(1) @map("max_per_week")
+  minNoticeDays      Int       @default(1) @map("min_notice_days")
+  defaultWeeklyOffDay WeekDay  @default(SUNDAY) @map("default_weekly_off_day")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@map("weekoff_policy")
+}
+
+// ============================================================================
+// Approvals (Shared Engine)
+// ============================================================================
+
+model Approval {
+  id           String             @id @default(uuid()) @db.Uuid
+  entityType   ApprovalEntityType @map("entity_type")
+  entityId     String             @map("entity_id") @db.Uuid
+  requesterId  String             @map("requester_id") @db.Uuid
+  currentStep  Int                @default(1) @map("current_step")
+  status       ApprovalStatus
+  lastActionAt DateTime           @default(now()) @map("last_action_at") @db.Timestamptz(6)
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime?          @map("deleted_at") @db.Timestamptz(6)
+
+  requester User           @relation("ApprovalRequester", fields: [requesterId], references: [id])
+  steps     ApprovalStep[]
+
+  @@index([status, entityType])
+  @@map("approvals")
+}
+
+model ApprovalStep {
+  id           String           @id @default(uuid()) @db.Uuid
+  approvalId   String           @map("approval_id") @db.Uuid
+  stepNo       Int              @map("step_no")
+  roleRequired ApprovalStepRole @map("role_required")
+  assigneeId   String?          @map("assignee_id") @db.Uuid
+  approverId   String?          @map("approver_id") @db.Uuid
+  decision     ApprovalDecision @default(PENDING)
+  comment      String?
+  decidedAt    DateTime?        @map("decided_at") @db.Timestamptz(6)
+  activatedAt  DateTime?        @map("activated_at") @db.Timestamptz(6)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime?        @map("deleted_at") @db.Timestamptz(6)
+
+  approval Approval @relation(fields: [approvalId], references: [id])
+  assignee User?    @relation("ApprovalAssignee", fields: [assigneeId], references: [id])
+  approver User?    @relation("ApprovalDecider", fields: [approverId], references: [id])
+
+  @@unique([approvalId, stepNo])
+  @@index([roleRequired, decision])
+  @@index([assigneeId, decision])
+  @@index([decision, activatedAt])
+  @@map("approval_steps")
+}
+
+// ============================================================================
+// Payroll
+// ============================================================================
+
+model SalaryStructure {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  effectiveFrom   DateTime  @map("effective_from") @db.Date
+  basic           BigInt
+  hra             BigInt
+  otherAllowances Json      @map("other_allowances")
+  pfApplicable    Boolean   @default(false) @map("pf_applicable")
+  esiApplicable   Boolean   @default(false) @map("esi_applicable")
+  ptApplicable    Boolean   @default(false) @map("pt_applicable")
+  pfMonthly       BigInt    @default(0) @map("pf_monthly")
+  esiMonthly      BigInt    @default(0) @map("esi_monthly")
+  ptMonthly       BigInt    @default(0) @map("pt_monthly")
+  tdsMonthly      BigInt    @default(0) @map("tds_monthly")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, effectiveFrom])
+  @@map("salary_structures")
+}
+
+model PayrollRun {
+  id                 String           @id @default(uuid()) @db.Uuid
+  month              Int
+  year               Int
+  status             PayrollRunStatus @default(DRAFT)
+  calendarDays       Int              @map("calendar_days")
+  createdBy          String           @map("created_by") @db.Uuid
+  lockedAt           DateTime?        @map("locked_at") @db.Timestamptz(6)
+  lockOverrideReason String?          @map("lock_override_reason")
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz(6)
+
+  creator            User                @relation("PayrollRunCreator", fields: [createdBy], references: [id])
+  items              PayrollItem[]
+  payoutExports      PayoutExport[]
+  sourceAdjustments  PayrollAdjustment[] @relation("AdjustmentSourceRun")
+  targetAdjustments  PayrollAdjustment[] @relation("AdjustmentTargetRun")
+  appliedAdjustments PayrollAdjustment[] @relation("AdjustmentAppliedRun")
+
+  @@unique([year, month])
+  @@map("payroll_runs")
+}
+
+model PayrollItem {
+  id                  String        @id @default(uuid()) @db.Uuid
+  runId               String        @map("run_id") @db.Uuid
+  userId              String        @map("user_id") @db.Uuid
+  paidDays            Decimal       @map("paid_days") @db.Decimal(5, 2)
+  lopDays             Decimal       @map("lop_days") @db.Decimal(5, 2)
+  salarySnapshot      Json          @map("salary_snapshot")
+  bankSnapshotEnc     String?       @map("bank_snapshot_enc")
+  earnings            Json
+  deductions          Json
+  reimbursementsAdded BigInt        @default(0) @map("reimbursements_added")
+  adjustmentsTotal    BigInt        @default(0) @map("adjustments_total")
+  gross               BigInt
+  totalDeductions     BigInt        @map("total_deductions")
+  netPay              BigInt        @map("net_pay")
+  paymentStatus       PaymentStatus @default(UNPAID) @map("payment_status")
+  paidAt              DateTime?     @map("paid_at") @db.Timestamptz(6)
+  utr                 String?
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt           DateTime?     @map("deleted_at") @db.Timestamptz(6)
+
+  run            PayrollRun           @relation(fields: [runId], references: [id])
+  user           User                 @relation(fields: [userId], references: [id])
+  payslips       Payslip[]
+  reimbursements ReimbursementClaim[]
+
+  @@unique([runId, userId])
+  @@index([runId, paymentStatus])
+  @@map("payroll_items")
+}
+
+model PayrollAdjustment {
+  id             String                @id @default(uuid()) @db.Uuid
+  userId         String                @map("user_id") @db.Uuid
+  sourceRunId    String?               @map("source_run_id") @db.Uuid
+  targetRunId    String?               @map("target_run_id") @db.Uuid
+  kind           PayrollAdjustmentKind
+  amount         BigInt
+  paidDaysDelta  Decimal?              @map("paid_days_delta") @db.Decimal(5, 2)
+  reason         String
+  createdBy      String                @map("created_by") @db.Uuid
+  appliedInRunId String?               @map("applied_in_run_id") @db.Uuid
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?             @map("deleted_at") @db.Timestamptz(6)
+
+  user         User        @relation("AdjustmentEmployee", fields: [userId], references: [id])
+  creator      User        @relation("AdjustmentCreator", fields: [createdBy], references: [id])
+  sourceRun    PayrollRun? @relation("AdjustmentSourceRun", fields: [sourceRunId], references: [id])
+  targetRun    PayrollRun? @relation("AdjustmentTargetRun", fields: [targetRunId], references: [id])
+  appliedInRun PayrollRun? @relation("AdjustmentAppliedRun", fields: [appliedInRunId], references: [id])
+
+  @@index([userId, appliedInRunId])
+  @@index([sourceRunId, appliedInRunId])
+  @@index([targetRunId, appliedInRunId])
+  @@map("payroll_adjustments")
+}
+
+model PayoutExport {
+  id          String    @id @default(uuid()) @db.Uuid
+  runId       String    @map("run_id") @db.Uuid
+  fileId      String    @map("file_id") @db.Uuid
+  format      String
+  generatedBy String    @map("generated_by") @db.Uuid
+  totalAmount BigInt    @map("total_amount")
+  rowCount    Int       @map("row_count")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  run       PayrollRun @relation(fields: [runId], references: [id])
+  file      FileObject @relation(fields: [fileId], references: [id])
+  generator User       @relation(fields: [generatedBy], references: [id])
+
+  @@index([runId, createdAt])
+  @@map("payout_exports")
+}
+
+model Payslip {
+  id            String    @id @default(uuid()) @db.Uuid
+  payrollItemId String    @map("payroll_item_id") @db.Uuid
+  fileId        String    @map("file_id") @db.Uuid
+  publishedAt   DateTime  @map("published_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  payrollItem PayrollItem @relation(fields: [payrollItemId], references: [id])
+  file        FileObject  @relation(fields: [fileId], references: [id])
+
+  @@unique([payrollItemId])
+  @@map("payslips")
+}
+
+// ============================================================================
+// Reimbursement
+// ============================================================================
+
+model ReimbursementClaim {
+  id            String              @id @default(uuid()) @db.Uuid
+  userId        String              @map("user_id") @db.Uuid
+  claimNo       String              @unique @map("claim_no")
+  fromDate      DateTime            @map("from_date") @db.Date
+  toDate        DateTime            @map("to_date") @db.Date
+  totalOriginal BigInt              @map("total_original")
+  totalApproved BigInt              @default(0) @map("total_approved")
+  paidAmount    BigInt              @default(0) @map("paid_amount")
+  status        ReimbursementStatus @default(DRAFT)
+  approvalId    String?             @map("approval_id") @db.Uuid
+  payrollItemId String?             @map("payroll_item_id") @db.Uuid
+  paidBy        String?             @map("paid_by") @db.Uuid
+  paidAt        DateTime?           @map("paid_at") @db.Timestamptz(6)
+  paymentRef    String?             @map("payment_ref")
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt     DateTime?           @map("deleted_at") @db.Timestamptz(6)
+
+  user        User                @relation("ReimbursementOwner", fields: [userId], references: [id])
+  payer       User?               @relation("ReimbursementPayer", fields: [paidBy], references: [id])
+  payrollItem PayrollItem?        @relation(fields: [payrollItemId], references: [id])
+  items       ReimbursementItem[]
+
+  @@index([userId, status])
+  @@map("reimbursement_claims")
+}
+
+model ReimbursementItem {
+  id             String    @id @default(uuid()) @db.Uuid
+  claimId        String    @map("claim_id") @db.Uuid
+  expenseDate    DateTime  @map("expense_date") @db.Date
+  category       String
+  description    String
+  originalAmount BigInt    @map("original_amount")
+  approvedAmount BigInt?   @map("approved_amount")
+  approvalRemark String?   @map("approval_remark")
+  billFileId     String    @map("bill_file_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  claim    ReimbursementClaim @relation(fields: [claimId], references: [id])
+  billFile FileObject         @relation(fields: [billFileId], references: [id])
+
+  @@map("reimbursement_items")
+}
+
+// ============================================================================
+// Employee Documents & Common Tables
+// ============================================================================
+
+model EmployeeDocument {
+  id           String                   @id @default(uuid()) @db.Uuid
+  userId       String                   @map("user_id") @db.Uuid
+  category     EmployeeDocumentCategory
+  documentName String                   @map("document_name")
+  description  String?
+  fileId       String                   @unique @map("file_id") @db.Uuid
+  uploadedBy   String                   @map("uploaded_by") @db.Uuid
+  createdAt    DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime?                @map("deleted_at") @db.Timestamptz(6)
+
+  user     User       @relation("DocumentEmployee", fields: [userId], references: [id])
+  uploader User       @relation("DocumentUploader", fields: [uploadedBy], references: [id])
+  file     FileObject @relation(fields: [fileId], references: [id])
+
+  @@index([userId, category])
+  @@map("employee_documents")
+}
+
+model FileObject {
+  id               String      @id @default(uuid()) @db.Uuid
+  ownerId          String      @map("owner_id") @db.Uuid
+  storageKey       String      @unique @map("storage_key")
+  originalFilename String?     @map("original_filename")
+  mime             String
+  size             Int
+  sha256           String
+  purpose          FilePurpose
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt        DateTime?   @map("deleted_at") @db.Timestamptz(6)
+
+  owner              User                @relation(fields: [ownerId], references: [id])
+  leaveRequests      LeaveRequest[]
+  reimbursementItems ReimbursementItem[]
+  payoutExports      PayoutExport[]
+  payslips           Payslip[]
+  employeeDocument   EmployeeDocument?
+
+  @@index([ownerId, sha256])
+  @@map("files")
+}
+
+model Notification {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  title      String
+  body       String
+  entityType String    @map("entity_type")
+  entityId   String?   @map("entity_id") @db.Uuid
+  readAt     DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id            String   @id @default(uuid()) @db.Uuid
+  actorId       String?  @map("actor_id") @db.Uuid
+  action        String
+  entityType    String   @map("entity_type")
+  entityId      String?  @map("entity_id") @db.Uuid
+  correlationId String?  @map("correlation_id")
+  before        Json?
+  after         Json?
+  ip            String?
+  device        String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+model Setting {
+  id        String    @id @default(uuid()) @db.Uuid
+  key       String    @unique
+  value     Json
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@map("settings")
+}
