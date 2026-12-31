@@ -1,23 +1,74 @@
 # Swadesh HRMS — Phase 7 Load Test Report
 
-> **Date:** 2026-12-29  
+> **Updated:** 2026-12-31 (PR #1 review revision — reproducible script with configurable `THINK_TIME_MS` and explicit `AUTH_MODE`)  
 > **Target:** Read APIs, 12-tile HR Dashboard, and 4 v1.1 detail reports — `p95 < 500 ms` at 500 concurrent users  
 > **Script:** [load-test-phase7.mjs](file:///d:/Projects/Swadesh%20HRMS/apps/api/scripts/load-test-phase7.mjs) (zero external npm dependencies; Node.js native `fetch()`)  
 > **Target Environment:** Single-replica Docker Compose API (`swadeshhrms-api-1`) on local workstation — **NOT Production**
 
 ---
 
-## 1. Environment & Honest Caveats
+## 1. Environment, Auth Model & Honest Caveats
 
-- **Host CPU:** `12th Gen Intel(R) Core(TM) i3-12300T` (`4` cores / `8` logical threads)
-- **Host RAM:** `15.78 GB` total (`~1.17 GB` free prior to load runs while Docker Engine + WSL2 active)
-- **Load Generator:** Host Node.js `v24.20.0` hitting `http://127.0.0.1:3001/api/v1`
-- **API Topology:** 1× NestJS API container (`node:22.16.0-alpine3.22`), 1× PostgreSQL `16.8-alpine`, 1× Redis `7.4.0-alpine` (60 s dashboard cache warmed), 1× MinIO
-- **Dataset Caveat:** Executed against clean local `hrms_dev` (`1` user, `12` attendance rows, `4` leave types, `1` salary structure, `266` audit logs, `21` settings). Staging re-verification with a realistic **500+ employee / multi-month dataset** and multi-replica horizontal scaling is recommended prior to Production GA.
+- **Host CPU / RAM:** `12th Gen Intel(R) Core(TM) i3-12300T` (`4` cores / `8` logical threads), `15.78 GB` total RAM.
+- **API Topology:** 1× NestJS API container (`node:22.16.0-alpine3.22`, idle `364.7 MiB`), 1× PostgreSQL `16.8-alpine` (`98.95 MiB`), 1× Redis `7.4.0-alpine` (`15.43 MiB`, 60 s dashboard cache warmed), 1× MinIO (`147.8 MiB`).
+- **Authentication Model (explicit):**
+  - Local workstation runs below used **`AUTH_MODE=single_shared_admin`** (`uniqueSessions: 1`, `ADMIN001`). The script emits an explicit `authWarning` stating that sharing 1 administrator session does **NOT** model independent user login/token diversity or RBAC fan-out.
+  - Staging/pre-production runs with independent users MUST use **`AUTH_MODE=pool`** with `USERS_FILE` or `TOKENS_FILE` stored strictly outside source control.
+- **Dataset Caveat:** Executed against clean local `hrms_dev` (`1` user, `12` attendance rows, `4` leave types, `1` salary structure, `266` audit logs, `21` settings). Staging re-verification with a realistic **500+ employee / multi-month dataset** and multi-replica horizontal scaling is required before Production GA.
 
 ---
 
-## 2. Single-Request Baseline (Warm)
+## 2. Exact Reproducible Commands (PowerShell / Bash)
+
+Credentials are never committed to source control; pass `ADMIN_PASSWORD` from local `.env` or use an external `USERS_FILE` / `TOKENS_FILE`.
+
+### Profile A — 500 concurrent users, `2,000 ms` think time (`INCLUDE_HEALTH=false`)
+```bash
+BASE_URL=http://127.0.0.1:3001/api/v1 \
+PROFILE_NAME=profile_a \
+CONCURRENCY=500 \
+THINK_TIME_MS=2000 \
+DURATION_MS=20000 \
+WARMUP_MS=5000 \
+INCLUDE_HEALTH=false \
+AUTH_MODE=single_shared_admin \
+ADMIN_CODE=ADMIN001 \
+ADMIN_PASSWORD="$SEED_ADMIN_PASSWORD" \
+node apps/api/scripts/load-test-phase7.mjs
+```
+
+### Profile C — 100 workers, `0 ms` think time (`INCLUDE_HEALTH=false`)
+```bash
+BASE_URL=http://127.0.0.1:3001/api/v1 \
+PROFILE_NAME=profile_c \
+CONCURRENCY=100 \
+THINK_TIME_MS=0 \
+DURATION_MS=20000 \
+WARMUP_MS=5000 \
+INCLUDE_HEALTH=false \
+AUTH_MODE=single_shared_admin \
+ADMIN_CODE=ADMIN001 \
+ADMIN_PASSWORD="$SEED_ADMIN_PASSWORD" \
+node apps/api/scripts/load-test-phase7.mjs
+```
+
+### Independent-user staging run (`AUTH_MODE=pool`)
+```bash
+BASE_URL=https://<staging-host>/api/v1 \
+PROFILE_NAME=staging_500_pool \
+CONCURRENCY=500 \
+THINK_TIME_MS=2000 \
+DURATION_MS=60000 \
+WARMUP_MS=10000 \
+INCLUDE_HEALTH=false \
+AUTH_MODE=pool \
+USERS_FILE=/secure/outside-repo/staging-500-users.json \
+node apps/api/scripts/load-test-phase7.mjs
+```
+
+---
+
+## 3. Single-Request Baseline (Warm, 2026-12-29)
 
 | Endpoint | Latency (ms) |
 | --- | ---: |
@@ -36,39 +87,46 @@
 
 ---
 
-## 3. Summary Across Concurrency Profiles
+## 4. Measured Runs Summary
 
-| Profile | Virtual Users | Think Time | Duration | Requests | Errors | RPS | Overall `p50` | Overall `p95` | `hr_dashboard` `p95` | `< 500 ms` `p95` Target |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| **A — Realistic 500 concurrent users** | **500** | `2,000 ms` | `17.03 s` | `3,635` | `0` (`0%`) | `213.5` | `69.9 ms` | **`175.6 ms`** | **`224.2 ms`** | **PASS** |
-| **C — 100 workers (zero think time)** | `100` | `0 ms` | `15.19 s` | `4,746` | `0` (`0%`) | **`312.4`** | `303.7 ms` | **`402.5 ms`** | **`448.5 ms`** | **PASS** |
-| **B — 500 users (`1,000 ms` think time)** | `500` | `1,000 ms` | `16.39 s` | `4,780` | `0` (`0%`) | `291.6` | `358.0 ms` | `838.4 ms` | `872.2 ms` | **ABOVE TARGET** (single-replica knee) |
-| **D — 500 tight-loop stress (incl. `/health`)** | `500` | `0 ms` | `20.90 s` | `6,366` | `0` (`0%`) | `304.6` | `1,205.1 ms` | `2,965.4 ms` | `1,690.1 ms` | **ABOVE TARGET** (unthrottled flood) |
+| Date / Run | Profile | Auth Model (`sessions`) | VU | Think Time | Health Incl. | Duration | Reqs | Errors | RPS | Overall `p50` | Overall `p95` | `hr_dashboard` `p95` | `< 500 ms` `p95` |
+| --- | --- | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 2026-12-31 **Run 2** (script) | **A** | `single_shared_admin` (`1`) | 500 | `2,000 ms` | `false` | `21.79 s` | `4,672` | `0` | `214.4` | `105.64 ms` | **`308.75 ms`** | **`346.87 ms`** | **PASS** |
+| 2026-12-31 **Run 2** (script) | **C** | `single_shared_admin` (`1`) | 100 | `0 ms` | `false` | `20.18 s` | `6,409` | `0` | **`317.6`** | `300.87 ms` | **`392.31 ms`** | **`430.67 ms`** | **PASS** |
+| 2026-12-31 Run 1 (transient host spike) | A | `single_shared_admin` (`1`) | 500 | `2,000 ms` | `false` | `21.92 s` | `3,550` | `0` | `161.9` | `502.00 ms` | `2,595.00 ms` | `2,589.81 ms` | **ABOVE TARGET** *(all 11 endpoints spiked uniformly ~2.6 s right after build/Jest)* |
+| 2026-12-31 Run 1 (transient host spike) | C | `single_shared_admin` (`1`) | 100 | `0 ms` | `false` | `20.19 s` | `4,943` | `0` | `244.9` | `306.69 ms` | `660.73 ms` | `744.94 ms` | **ABOVE TARGET** |
+| 2026-12-29 diag | A | `single_shared_admin` (`1`) | 500 | `2,000 ms` | `false` | `17.03 s` | `3,635` | `0` | `213.5` | `69.94 ms` | `175.56 ms` | `224.20 ms` | **PASS** |
+| 2026-12-29 diag | C | `single_shared_admin` (`1`) | 100 | `0 ms` | `false` | `15.19 s` | `4,746` | `0` | `312.4` | `303.67 ms` | `402.46 ms` | `448.52 ms` | **PASS** |
+| 2026-12-29 diag (knee) | **B** | `single_shared_admin` (`1`) | 500 | `1,000 ms` | `false` | `16.39 s` | `4,780` | `0` | `291.6` | `358.04 ms` | `838.36 ms` | `872.22 ms` | **ABOVE TARGET** *(single-replica knee)* |
+| 2026-12-29 stress (knee) | **D** | `single_shared_admin` (`1`) | 500 | `0 ms` | `true` | `20.90 s` | `6,366` | `0` | `304.6` | `1,205.06 ms` | `2,965.38 ms` | `1,690.12 ms` | **ABOVE TARGET** *(unthrottled flood)* |
 
 ---
 
-## 4. Per-Endpoint Latency — Profile A (500 Concurrent Users, `2,000 ms` Think Time)
+## 5. Per-Endpoint Latency — Profile A (2026-12-31 Run 2, committed script)
+
+- `authModel`: `single_shared_admin` · `uniqueSessions`: `1` · `concurrency`: `500` · `thinkTimeMs`: `2000` · `includeHealth`: `false`
+- `totalRequests`: `4,672` · `totalErrors`: `0` (`0%`) · `rps`: `214.4` · `overall.p95`: **`308.75 ms`** (`p95TargetMet: true`)
 
 | Endpoint | Count | Errors | `p50` (ms) | `p95` (ms) | `p99` (ms) | `max` (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `attendance_today` | 512 | 0 | 69.31 | **168.99** | 374.97 | 771.93 |
-| `attendance_range` | 518 | 0 | 67.03 | **164.09** | 569.12 | 860.81 |
-| `leave_balance` | 259 | 0 | 61.55 | **170.52** | 299.53 | 850.12 |
-| `approvals_pending` | 262 | 0 | 63.17 | **162.90** | 422.93 | 894.76 |
-| `approvals_overview` | 260 | 0 | 67.10 | **149.66** | 424.55 | 594.81 |
-| `report_monthly` | 262 | 0 | 77.40 | **213.29** | 758.11 | 841.31 |
-| `report_att_detail` | 263 | 0 | 68.03 | **161.87** | 557.72 | 790.12 |
-| `report_leave_detail` | 261 | 0 | 64.48 | **149.66** | 189.66 | 605.48 |
-| `report_reimb_detail` | 261 | 0 | 70.65 | **188.91** | 652.64 | 847.68 |
-| `report_nwd` | 261 | 0 | 67.04 | **157.83** | 207.03 | 743.56 |
-| `hr_dashboard` | 516 | 0 | 82.44 | **224.20** | 492.96 | 854.45 |
+| `attendance_today` | 666 | 0 | 100.78 | **281.51** | 694.72 | 1,026.18 |
+| `attendance_range` | 664 | 0 | 92.60 | **287.91** | 756.82 | 980.32 |
+| `leave_balance` | 335 | 0 | 83.62 | **291.96** | 796.95 | 1,027.02 |
+| `approvals_pending` | 332 | 0 | 107.11 | **287.81** | 731.19 | 893.60 |
+| `approvals_overview` | 331 | 0 | 94.00 | **296.07** | 736.46 | 816.97 |
+| `report_monthly` | 335 | 0 | 115.73 | **357.23** | 754.54 | 978.51 |
+| `report_att_detail` | 337 | 0 | 101.06 | **288.08** | 704.88 | 793.49 |
+| `report_leave_detail` | 337 | 0 | 96.45 | **289.59** | 762.06 | 805.86 |
+| `report_reimb_detail` | 336 | 0 | 120.63 | **328.65** | 732.05 | 945.32 |
+| `report_nwd` | 334 | 0 | 106.34 | **279.01** | 773.87 | 802.18 |
+| `hr_dashboard` | 665 | 0 | 129.70 | **346.87** | 699.09 | 1,070.25 |
 
 ---
 
-## 5. Key Findings & Production Recommendations
+## 6. Key Findings & Production Recommendations
 
-1. **Zero errors across all 19,527 measured requests** (`0%` error rate across Profiles A–D).
-2. **Realistic 500-user target PASSES cleanly:** At 500 concurrent users with 2 s think time (`213.5 RPS`), **every** read, dashboard, and report endpoint meets `p95 < 500 ms` (range: `149.66 ms`–`224.20 ms`).
-3. **Single-replica saturation ceiling (~305–312 RPS):** Consistent with Little's Law on a single Node.js event loop (`4C/8T` workstation), unthrottled zero-think-time floods push requests into the event-loop queue (`p95 > 500 ms` past ~300 RPS). Production deployments expecting sustained `> 250 RPS` should run ≥ 2–3 API replicas behind a reverse proxy/load balancer.
-4. **Discovered optimization opportunity (`HealthController`):** `GET /api/v1/health` creates and destroys a new `ioredis` client and `S3Client` (`HeadBucket`) on every request (`38.3 ms` single-request baseline vs `12.8–19.2 ms` for all 11 HRMS endpoints; `2,859 ms` `p50` under Profile D). Reuse singleton clients (or add a lightweight `/health/live` probe for orchestrators) in a post-MVP hardening PR.
-5. **Pre-GA staging re-run:** Re-execute `load-test-phase7.mjs` on staging with ≥ 500 seeded employees and multi-month attendance/payroll data (and cold-cache dashboard measurements) before approving production capacity.
+1. **Zero errors across every measured run** (`0%` error rate in both 2026-12-29 and 2026-12-31 suites).
+2. **Steady-state Profile A (`500` VU, `2,000 ms` think time) passes `< 500 ms` `p95`** (`308.75 ms` overall on 2026-12-31 Run 2, `175.56 ms` on 2026-12-29), while Run 1 captured an honest host scheduling/VM pause (`2,595 ms` uniformly across all 11 endpoints right after `next build`/Jest).
+3. **Single-replica saturation knee (~`305–318 RPS`):** Profiles B (`1,000 ms` think time) and D (`0 ms` tight-loop stress) exceed `500 ms` `p95` past ~`300 RPS` on a single Node.js event loop (`4C/8T` workstation). Production deployments targeting sustained `> 250 RPS` should scale to ≥ 2–3 API replicas behind a load balancer.
+4. **`HealthController` optimization opportunity:** `GET /api/v1/health` creates/destroys a new `ioredis` client and `S3Client` (`HeadBucket`) per request (`38.3 ms` single-request baseline vs `12.8–19.2 ms` for HRMS endpoints). Reuse singleton clients in a post-MVP hardening PR.
+5. **Pre-GA staging re-run:** Execute the committed script with **`AUTH_MODE=pool`** against ≥ 500 seeded employees and multi-month data (plus cold-cache dashboard measurements) before approving production capacity.

@@ -36,14 +36,17 @@ Scripts: [backup-pg.sh](file:///d:/Projects/Swadesh%20HRMS/scripts/backup-pg.sh)
 - **Schedule:** Configure daily cron/scheduler (UTC off-peak) uploading finalized `*.pgdump.{age|gpg}` + `.sha256` to a private encrypted off-host/S3 backup prefix.
 - **Retention:** Governed by a **separate operational policy** (distinct from `OQ-11`). Automated destructive backup purging is **disabled** until owner approval.
 
-### Recorded Phase 7 Restore Drill Evidence (2026-12-29)
-- **Method:** `pg_dump --format=custom` of `hrms_dev` inside `swadeshhrms-postgres-1`, authenticated encryption with **Node.js `v24.20.0` built-in `crypto` AES-256-GCM** (random 256-bit key stored strictly outside the archive and outside Git, 96-bit random IV, 128-bit auth tag), companion `.sha256` checksum, restore into isolated ephemeral database `hrms_restore_drill`. *(Linux host ops use `age`/`gpg` via `scripts/backup-pg.sh` & `scripts/verify-restore-pg.sh` because `age`/`gpg`/`openssl` binaries are not installed on this Windows workstation.)*
-- **Backup sizes & checksums:** Plaintext `126,919` bytes (`PLAIN_SHA256`: `1ecbbbe36c094add1349f4ca11f549137c3557a56d36d87b9a7424d38f256013`), encrypted `126,947` bytes (+28 B IV/tag, `ENC_SHA256`: `dc0f3c7c7273156c0ac07bba9ac74a84c236445280b0e9de8062d38eaf91a9a3`).
-- **Tamper test:** Flipping 1 byte of ciphertext caused AES-256-GCM decryption to fail (`Error: Unsupported state or unable to authenticate data`) — **PASS**.
-- **Pre-restore checksum & round-trip:** `CHECKSUM_MATCH=True`, `ROUNDTRIP_PLAINTEXT_MATCH=True` — **PASS**.
-- **Isolated restore parity (`hrms_dev` vs `hrms_restore_drill`):** **`26/26` tables matched (`MISMATCHES=0`)**:
-  - `_prisma_migrations`: 7=7, `users`: 1=1, `departments`: 1=1, `locations`: 1=1, `leave_types`: 4=4, `attendance`: 12=12, `files`: 5=5, `notifications`: 5=5, `salary_structures`: 1=1, `settings`: 21=21, `audit_logs`: 266=266, and all other 15 tables `0=0`.
-- **Cleanup:** `hrms_restore_drill` dropped and all temporary dump/ciphertext/key files deleted (`TEMP_REMOVED=True`).
+### Recorded Phase 7 Restore Drill Evidence (2026-12-29 & 2026-12-31 PR #1 Revision)
+- **Latest drill (2026-12-31, manifest-verified):** `pg_dump --format=custom --no-owner --no-acl` of `hrms_dev` (`127,981` B plaintext), authenticated encryption with **Node.js `v24.20.0` `crypto` AES-256-GCM** (`128,009` B ciphertext, +28 B IV/tag, external random key, `ENC_SHA256`: `7a4ce654b15b564bcec77849f7760956efdd9f4949239de995b320a5d0f9d178`), companion `.sha256` + non-PII `.manifest` + `.manifest.sha256` covering **all `32` `public` base tables** and **all `7` `_prisma_migrations`**.
+- **Pre-restore & negative failure checks directly on `scripts/verify-restore-pg.sh` (Git Bash, `bash -n` syntax exit `0` for both scripts):**
+  - Bad archive SHA-256 → exit `1` (`Archive SHA-256 mismatch`)
+  - Missing manifest → exit `1` (`Required file not found`)
+  - Bad manifest `BACKUP_SHA256` binding → exit `1` (`Manifest BACKUP_SHA256 does not match verified archive SHA-256`)
+  - Bad manifest SHA-256 → exit `1` (`Manifest SHA-256 mismatch`)
+  - Tampered ciphertext (1 byte flipped) → AES-256-GCM auth-tag failure (exit `1`)
+  - Simulated table row-count mismatch (`users=999999`) → detected (`NEG_COUNT_MISMATCH_DETECTED=True`)
+- **Isolated restore parity (`hrms_dev` vs `hrms_restore_drill`):** `ARCHIVE_CHK=True`, `MANIFEST_CHK=True`, `ROUNDTRIP_SHA_MATCH=True`, **`32/32` `public` base tables + `7/7` applied migrations matched (`FULL_MANIFEST_PARITY=True`)**.
+- **Cleanup:** `DRILL_DB_LEFTOVER=0`, `TEMP_REMOVED=True`. *(Linux ops check with real `age`/`gpg` binaries remains required on the target backup host because neither `age` nor `gpg` is installed on this Windows workstation.)*
 - **Retention note:** Separate operational DB backup retention policy remains **OPEN** (distinct from `OQ-11`). Automated destructive backup pruning remains disabled.
 
 ## 5. Android Release Build & Google Play Internal Testing Checklist

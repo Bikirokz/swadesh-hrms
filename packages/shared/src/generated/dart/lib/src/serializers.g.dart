@@ -13,6 +13,10 @@ Serializers _$serializers = (new Serializers().toBuilder()
       ..add(AdminResetPasswordDto.serializer)
       ..add(AllowanceItemDto.serializer)
       ..add(ApprovalDecisionDto.serializer)
+      ..add(AttendanceDetailReportResponseDto.serializer)
+      ..add(AttendanceDetailRowDto.serializer)
+      ..add(AttendanceDetailRowDtoSource_Enum.serializer)
+      ..add(AttendanceDetailRowDtoStatusEnum.serializer)
       ..add(AttendanceRecordDto.serializer)
       ..add(AttendanceRecordDtoStatusEnum.serializer)
       ..add(AttendanceSummaryDto.serializer)
@@ -51,6 +55,20 @@ Serializers _$serializers = (new Serializers().toBuilder()
       ..add(HealthChecksDtoRedisEnum.serializer)
       ..add(HealthResponseDto.serializer)
       ..add(HealthResponseDtoStatusEnum.serializer)
+      ..add(HrDashboardDeptCountDto.serializer)
+      ..add(HrDashboardFiltersDto.serializer)
+      ..add(HrDashboardPayrollSummaryDto.serializer)
+      ..add(HrDashboardPayrollSummaryDtoScopeEnum.serializer)
+      ..add(HrDashboardPayrollSummaryDtoStatusEnum.serializer)
+      ..add(HrDashboardPendingApprovalsDto.serializer)
+      ..add(HrDashboardReimbursementSummaryDto.serializer)
+      ..add(HrDashboardResponseDto.serializer)
+      ..add(HrDashboardTilesDto.serializer)
+      ..add(HrDashboardTrendPointDto.serializer)
+      ..add(LeaveDetailReportResponseDto.serializer)
+      ..add(LeaveDetailRowDto.serializer)
+      ..add(LeaveDetailRowDtoHalfDaySessionEnum.serializer)
+      ..add(LeaveDetailRowDtoStatusEnum.serializer)
       ..add(LocationConsentResponseDto.serializer)
       ..add(LocationListResponseDto.serializer)
       ..add(LocationResponseDto.serializer)
@@ -64,11 +82,20 @@ Serializers _$serializers = (new Serializers().toBuilder()
       ..add(MarkPaidDto.serializer)
       ..add(MarkPayrollPaidDto.serializer)
       ..add(MessageResponseDto.serializer)
+      ..add(NonWorkingDayPunchRowDto.serializer)
+      ..add(NonWorkingDayPunchRowDtoClassificationEnum.serializer)
+      ..add(NonWorkingDayPunchRowDtoSource_Enum.serializer)
+      ..add(NonWorkingDayPunchesReportResponseDto.serializer)
       ..add(PunchDto.serializer)
       ..add(PunchDtoSource_Enum.serializer)
       ..add(ReassignApprovalDto.serializer)
       ..add(RefreshDto.serializer)
       ..add(RefreshDtoClientEnum.serializer)
+      ..add(ReimbursementDetailReportResponseDto.serializer)
+      ..add(ReimbursementDetailRowDto.serializer)
+      ..add(ReimbursementDetailRowDtoPaymentRouteEnum.serializer)
+      ..add(ReimbursementDetailRowDtoStatusEnum.serializer)
+      ..add(ReportErrorResponseDto.serializer)
       ..add(ResetPasswordDto.serializer)
       ..add(RevokeLeaveDto.serializer)
       ..add(RevokeWeekoffDto.serializer)
@@ -98,6 +125,10 @@ Serializers _$serializers = (new Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(AllowanceItemDto)]),
           () => new ListBuilder<AllowanceItemDto>())
       ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(AttendanceDetailRowDto)]),
+          () => new ListBuilder<AttendanceDetailRowDto>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(DeductionItemDto)]),
           () => new ListBuilder<DeductionItemDto>())
       ..addBuilderFactory(
@@ -105,12 +136,31 @@ Serializers _$serializers = (new Serializers().toBuilder()
               BuiltList, const [const FullType(DepartmentResponseDto)]),
           () => new ListBuilder<DepartmentResponseDto>())
       ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(HrDashboardDeptCountDto)]),
+          () => new ListBuilder<HrDashboardDeptCountDto>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(HrDashboardTrendPointDto)]),
+          () => new ListBuilder<HrDashboardTrendPointDto>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(JsonObject)]),
           () => new ListBuilder<JsonObject>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(LeaveDetailRowDto)]),
+          () => new ListBuilder<LeaveDetailRowDto>())
       ..addBuilderFactory(
           const FullType(
               BuiltList, const [const FullType(LocationResponseDto)]),
           () => new ListBuilder<LocationResponseDto>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(NonWorkingDayPunchRowDto)]),
+          () => new ListBuilder<NonWorkingDayPunchRowDto>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(ReimbursementDetailRowDto)]),
+          () => new ListBuilder<ReimbursementDetailRowDto>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(SettingsItemDto)]),
           () => new ListBuilder<SettingsItemDto>())
@@ -122,7 +172,21 @@ Serializers _$serializers = (new Serializers().toBuilder()
           () => new ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
-          () => new ListBuilder<String>()))
+          () => new ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltMap, const [const FullType(String), const FullType(num)]),
+          () => new MapBuilder<String, num>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltMap, const [const FullType(String), const FullType(num)]),
+          () => new MapBuilder<String, num>())
+      ..addBuilderFactory(
+          const FullType(BuiltMap, const [
+            const FullType(String),
+            const FullType.nullable(JsonObject)
+          ]),
+          () => new MapBuilder<String, JsonObject?>()))
     .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint

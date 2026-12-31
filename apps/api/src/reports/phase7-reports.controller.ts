@@ -8,15 +8,28 @@ import {
   Res,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiExtraModels,
+  ApiForbiddenResponse,
+  ApiOkResponse,
   ApiOperation,
+  ApiProduces,
   ApiProperty,
   ApiPropertyOptional,
+  ApiQuery,
+  ApiResponse,
   ApiTags,
+  ApiUnauthorizedResponse,
+  ApiUnprocessableEntityResponse,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import {
+  AttendanceSource,
   AttendanceStatus,
+  HalfDaySession,
   LeaveStatus,
+  PayrollRunStatus,
   Prisma,
   ReimbursementStatus,
   Role,
@@ -49,64 +62,506 @@ import {
 import { ReportsService } from './reports.service.js';
 import { HrDashboardService } from './hr-dashboard.service.js';
 
-export class DetailReportQueryDto {
-  @ApiProperty({ type: String, example: '2026-12-01' })
+const XLSX_MIME =
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+export class BaseDetailReportQueryDto {
+  @ApiProperty({ type: String, example: '2026-12-01', description: 'Inclusive start date (YYYY-MM-DD)' })
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'from must be YYYY-MM-DD' })
   from: string;
 
-  @ApiProperty({ type: String, example: '2026-12-31' })
+  @ApiProperty({ type: String, example: '2026-12-31', description: 'Inclusive end date (YYYY-MM-DD)' })
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'to must be YYYY-MM-DD' })
   to: string;
 
-  @ApiPropertyOptional({ type: String, format: 'uuid' })
+  @ApiPropertyOptional({ type: String, format: 'uuid', description: 'Filter by department ID' })
   @IsOptional()
   @IsUUID()
   department_id?: string;
 
-  @ApiPropertyOptional({ type: String, format: 'uuid' })
+  @ApiPropertyOptional({ type: String, format: 'uuid', description: 'Filter by employee user ID (Managers remain scoped to direct reports)' })
   @IsOptional()
   @IsUUID()
   user_id?: string;
 
-  @ApiPropertyOptional({ enum: AttendanceStatus })
-  @IsOptional()
-  @IsEnum(AttendanceStatus)
-  attendance_status?: AttendanceStatus;
-
-  @ApiPropertyOptional({ type: String })
-  @IsOptional()
-  status?: string;
-
-  @ApiPropertyOptional({ type: String, format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
-  leave_type_id?: string;
-
-  @ApiPropertyOptional({ type: String, enum: ['json', 'csv', 'xlsx'], default: 'json' })
+  @ApiPropertyOptional({ type: String, enum: ['json', 'csv', 'xlsx'], default: 'json', description: 'Output format' })
   @IsOptional()
   @IsIn(['json', 'csv', 'xlsx'])
   format?: 'json' | 'csv' | 'xlsx';
 }
 
+export class AttendanceDetailQueryDto extends BaseDetailReportQueryDto {
+  @ApiPropertyOptional({ enum: AttendanceStatus, description: 'Filter by attendance status' })
+  @IsOptional()
+  @IsEnum(AttendanceStatus)
+  attendance_status?: AttendanceStatus;
+}
+
+export class NonWorkingDayPunchesQueryDto extends BaseDetailReportQueryDto {}
+
+export class LeaveDetailQueryDto extends BaseDetailReportQueryDto {
+  @ApiPropertyOptional({ enum: LeaveStatus, description: 'Filter by leave request status' })
+  @IsOptional()
+  @IsEnum(LeaveStatus)
+  status?: LeaveStatus;
+
+  @ApiPropertyOptional({ type: String, format: 'uuid', description: 'Filter by leave type ID' })
+  @IsOptional()
+  @IsUUID()
+  leave_type_id?: string;
+}
+
+export class ReimbursementsDetailQueryDto extends BaseDetailReportQueryDto {
+  @ApiPropertyOptional({ enum: ReimbursementStatus, description: 'Filter by reimbursement claim status' })
+  @IsOptional()
+  @IsEnum(ReimbursementStatus)
+  status?: ReimbursementStatus;
+}
+
 export class HrDashboardQueryDto {
-  @ApiPropertyOptional({ type: String, example: '2026-12-01' })
+  @ApiPropertyOptional({ type: String, example: '2026-12-01', description: 'Inclusive start date (YYYY-MM-DD); defaults to 1st of current company-local month' })
   @IsOptional()
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'from must be YYYY-MM-DD' })
   from?: string;
 
-  @ApiPropertyOptional({ type: String, example: '2026-12-29' })
+  @ApiPropertyOptional({ type: String, example: '2026-12-29', description: 'Inclusive end date (YYYY-MM-DD); defaults to today (company-local)' })
   @IsOptional()
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'to must be YYYY-MM-DD' })
   to?: string;
 
-  @ApiPropertyOptional({ type: String, format: 'uuid' })
+  @ApiPropertyOptional({ type: String, format: 'uuid', description: 'Optional department ID filter' })
   @IsOptional()
   @IsUUID()
   department_id?: string;
 }
 
+export class ReportErrorResponseDto {
+  @ApiProperty({ type: String, example: 'VALIDATION_ERROR' })
+  code: string;
+
+  @ApiProperty({ type: String, example: 'Date range cannot exceed 366 days' })
+  message: string;
+
+  @ApiProperty({ type: Object, additionalProperties: true, example: {} })
+  details: Record<string, unknown>;
+}
+
+export class HrDashboardFiltersDto {
+  @ApiProperty({ type: String, example: '2026-12-01' })
+  from: string;
+
+  @ApiProperty({ type: String, example: '2026-12-29' })
+  to: string;
+
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  departmentId: string | null;
+}
+
+export class HrDashboardDeptCountDto {
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  departmentId: string | null;
+
+  @ApiProperty({ type: String, example: 'Engineering' })
+  departmentName: string;
+
+  @ApiProperty({ type: Number, example: 12 })
+  activeCount: number;
+}
+
+export class HrDashboardTrendPointDto {
+  @ApiProperty({ type: String, example: '2026-12' })
+  month: string;
+
+  @ApiProperty({ type: Number, example: 92.5 })
+  attendancePct: number;
+}
+
+export class HrDashboardPendingApprovalsDto {
+  @ApiProperty({ type: Number, example: 4 })
+  total: number;
+
+  @ApiProperty({
+    type: Object,
+    additionalProperties: { type: 'number' },
+    example: { LEAVE: 2, WEEKOFF: 1, REIMBURSEMENT: 1, ATTENDANCE_CORRECTION: 0 },
+  })
+  byEntityType: Record<string, number>;
+
+  @ApiProperty({
+    type: Object,
+    additionalProperties: { type: 'number' },
+    example: { NORMAL: 3, AGEING: 1, OVERDUE: 0 },
+  })
+  byAgeingBand: Record<string, number>;
+}
+
+export class HrDashboardPayrollSummaryDto {
+  @ApiProperty({ type: String, format: 'uuid' })
+  runId: string;
+
+  @ApiProperty({ type: Number, example: 2026 })
+  year: number;
+
+  @ApiProperty({ type: Number, example: 12 })
+  month: number;
+
+  @ApiProperty({ type: String, example: 'Dec-2026' })
+  periodLabel: string;
+
+  @ApiProperty({ enum: PayrollRunStatus })
+  status: PayrollRunStatus;
+
+  @ApiProperty({ type: Boolean })
+  isProvisional: boolean;
+
+  @ApiProperty({ type: String, enum: ['AGGREGATES_ONLY', 'FULL'] })
+  scope: 'AGGREGATES_ONLY' | 'FULL';
+
+  @ApiProperty({ type: String, example: 'INR' })
+  currency: string;
+
+  @ApiProperty({ type: Number, example: 25 })
+  headcount: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  totalGrossPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  totalDeductionsPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  totalReimbursementsAddedPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  totalNetPayablePaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  paidNetPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  unpaidNetPaise: number;
+}
+
+export class HrDashboardReimbursementSummaryDto {
+  @ApiProperty({ type: String, example: '2026-12' })
+  month: string;
+
+  @ApiProperty({ type: Number })
+  submittedCount: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  totalOriginalPaise: number;
+
+  @ApiProperty({ type: Number })
+  approvedCount: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  totalApprovedPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  paidAmountPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  approvedUnpaidPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  awaitingApprovalPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  manualPaidPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  payrollPaidPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  payrollAttachedUnpaidPaise: number;
+}
+
+export class HrDashboardTilesDto {
+  @ApiProperty({ type: Number })
+  totalEmployees: number;
+
+  @ApiProperty({ type: Number })
+  activeEmployees: number;
+
+  @ApiProperty({ type: Number })
+  inactiveEmployees: number;
+
+  @ApiProperty({ type: Number })
+  todayPresent: number;
+
+  @ApiProperty({ type: Number })
+  todayAbsent: number;
+
+  @ApiProperty({ type: String, example: 'not checked in' })
+  todayAbsentLabel: string;
+
+  @ApiProperty({ type: Number })
+  employeesOnLeaveToday: number;
+
+  @ApiProperty({ type: Number })
+  notWorkingToday: number;
+
+  @ApiProperty({ type: Number })
+  employedActiveToday: number;
+
+  @ApiProperty({ type: Boolean, example: true })
+  isTodayProvisional: boolean;
+
+  @ApiProperty({ type: Number, example: 94.2 })
+  attendancePct: number;
+
+  @ApiProperty({ type: () => [HrDashboardDeptCountDto] })
+  departmentDistribution: HrDashboardDeptCountDto[];
+
+  @ApiProperty({ type: () => [HrDashboardTrendPointDto] })
+  monthlyAttendanceTrend: HrDashboardTrendPointDto[];
+
+  @ApiProperty({ type: () => HrDashboardPendingApprovalsDto })
+  pendingApprovals: HrDashboardPendingApprovalsDto;
+
+  @ApiPropertyOptional({ type: () => HrDashboardPayrollSummaryDto, nullable: true })
+  monthlyPayrollSummary: HrDashboardPayrollSummaryDto | null;
+
+  @ApiProperty({ type: () => HrDashboardReimbursementSummaryDto })
+  monthlyReimbursementSummary: HrDashboardReimbursementSummaryDto;
+}
+
+export class HrDashboardResponseDto {
+  @ApiProperty({ type: () => HrDashboardFiltersDto })
+  filters: HrDashboardFiltersDto;
+
+  @ApiProperty({ type: String, example: '2026-12-29' })
+  asOf: string;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  computedAt: string;
+
+  @ApiProperty({ type: String, example: 'INR' })
+  currency: string;
+
+  @ApiProperty({ type: () => HrDashboardTilesDto })
+  tiles: HrDashboardTilesDto;
+}
+
+export class AttendanceDetailRowDto {
+  @ApiProperty({ type: String, example: '2026-12-15' })
+  date: string;
+
+  @ApiProperty({ type: String, example: 'EMP001' })
+  employeeCode: string;
+
+  @ApiProperty({ type: String, example: 'Asha Sen' })
+  employeeName: string;
+
+  @ApiProperty({ type: String, example: 'Engineering' })
+  departmentName: string;
+
+  @ApiProperty({ enum: AttendanceStatus })
+  status: AttendanceStatus;
+
+  @ApiProperty({ type: String, example: '2026-12-15T04:00:00.000Z' })
+  checkInAt: string;
+
+  @ApiProperty({ type: String, example: '2026-12-15T12:30:00.000Z' })
+  checkOutAt: string;
+
+  @ApiProperty({ type: Number, example: 510 })
+  workedMinutes: number;
+
+  @ApiProperty({ type: Boolean })
+  missedCheckOut: boolean;
+
+  @ApiProperty({ type: Boolean })
+  workedOnNonWorkingDay: boolean;
+
+  @ApiProperty({ enum: AttendanceSource })
+  source: AttendanceSource;
+}
+
+export class AttendanceDetailReportResponseDto {
+  @ApiProperty({ type: String, example: '2026-12-01' })
+  from: string;
+
+  @ApiProperty({ type: String, example: '2026-12-31' })
+  to: string;
+
+  @ApiProperty({ type: () => [AttendanceDetailRowDto] })
+  items: AttendanceDetailRowDto[];
+}
+
+export class NonWorkingDayPunchRowDto {
+  @ApiProperty({ type: String, example: '2026-12-25' })
+  date: string;
+
+  @ApiProperty({ type: String, example: 'EMP001' })
+  employeeCode: string;
+
+  @ApiProperty({ type: String, example: 'Asha Sen' })
+  employeeName: string;
+
+  @ApiProperty({ type: String, example: 'Engineering' })
+  departmentName: string;
+
+  @ApiProperty({ enum: AttendanceStatus })
+  classification: AttendanceStatus;
+
+  @ApiProperty({ type: String })
+  checkInAt: string;
+
+  @ApiProperty({ type: String })
+  checkOutAt: string;
+
+  @ApiProperty({ type: Number })
+  workedMinutes: number;
+
+  @ApiProperty({ enum: AttendanceSource })
+  source: AttendanceSource;
+}
+
+export class NonWorkingDayPunchesReportResponseDto {
+  @ApiProperty({ type: String, example: '2026-12-01' })
+  from: string;
+
+  @ApiProperty({ type: String, example: '2026-12-31' })
+  to: string;
+
+  @ApiProperty({ type: () => [NonWorkingDayPunchRowDto] })
+  items: NonWorkingDayPunchRowDto[];
+}
+
+export class LeaveDetailRowDto {
+  @ApiProperty({ type: String, format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ type: String, example: 'EMP001' })
+  employeeCode: string;
+
+  @ApiProperty({ type: String, example: 'Asha Sen' })
+  employeeName: string;
+
+  @ApiProperty({ type: String, example: 'Engineering' })
+  departmentName: string;
+
+  @ApiProperty({ type: String, example: 'CL' })
+  leaveTypeCode: string;
+
+  @ApiProperty({ type: String, example: 'Casual Leave' })
+  leaveTypeName: string;
+
+  @ApiProperty({ type: Boolean })
+  isPaid: boolean;
+
+  @ApiProperty({ type: String, example: '2026-12-10' })
+  fromDate: string;
+
+  @ApiProperty({ type: String, example: '2026-12-11' })
+  toDate: string;
+
+  @ApiProperty({ type: Boolean })
+  isHalfDay: boolean;
+
+  @ApiProperty({ type: String, enum: [...Object.values(HalfDaySession), ''] })
+  halfDaySession: string;
+
+  @ApiProperty({ type: String, example: '2' })
+  days: string;
+
+  @ApiProperty({ enum: LeaveStatus })
+  status: LeaveStatus;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  submittedAt: string;
+}
+
+export class LeaveDetailReportResponseDto {
+  @ApiProperty({ type: String, example: '2026-12-01' })
+  from: string;
+
+  @ApiProperty({ type: String, example: '2026-12-31' })
+  to: string;
+
+  @ApiProperty({ type: () => [LeaveDetailRowDto] })
+  items: LeaveDetailRowDto[];
+}
+
+export class ReimbursementDetailRowDto {
+  @ApiProperty({ type: String, example: 'RB-202612-0001' })
+  claimNo: string;
+
+  @ApiProperty({ type: String, example: 'EMP001' })
+  employeeCode: string;
+
+  @ApiProperty({ type: String, example: 'Asha Sen' })
+  employeeName: string;
+
+  @ApiProperty({ type: String, example: 'Engineering' })
+  departmentName: string;
+
+  @ApiProperty({ type: String, example: '2026-12-05' })
+  fromDate: string;
+
+  @ApiProperty({ type: String, example: '2026-12-06' })
+  toDate: string;
+
+  @ApiProperty({ type: Number })
+  itemCount: number;
+
+  @ApiProperty({ enum: ReimbursementStatus })
+  status: ReimbursementStatus;
+
+  @ApiProperty({ type: String, enum: ['unpaid', 'manual', 'payroll'] })
+  paymentRoute: 'unpaid' | 'manual' | 'payroll';
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  originalPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  approvedPaise: number;
+
+  @ApiProperty({ type: Number, description: 'Integer paise' })
+  paidPaise: number;
+
+  @ApiProperty({ type: String, example: '1500.00' })
+  originalInr: string;
+
+  @ApiProperty({ type: String, example: '1400.00' })
+  approvedInr: string;
+
+  @ApiProperty({ type: String, example: '1400.00' })
+  paidInr: string;
+
+  @ApiProperty({ type: String })
+  paidAt: string;
+
+  @ApiProperty({ type: String })
+  paymentRef: string;
+}
+
+export class ReimbursementDetailReportResponseDto {
+  @ApiProperty({ type: String, example: '2026-12-01' })
+  from: string;
+
+  @ApiProperty({ type: String, example: '2026-12-31' })
+  to: string;
+
+  @ApiProperty({ type: String, example: 'INR' })
+  currency: string;
+
+  @ApiProperty({ type: () => [ReimbursementDetailRowDto] })
+  items: ReimbursementDetailRowDto[];
+}
+
 @ApiTags('reports')
 @ApiBearerAuth()
+@ApiExtraModels(
+  ReportErrorResponseDto,
+  HrDashboardResponseDto,
+  AttendanceDetailReportResponseDto,
+  NonWorkingDayPunchesReportResponseDto,
+  LeaveDetailReportResponseDto,
+  ReimbursementDetailReportResponseDto,
+)
 @Controller('reports')
 export class Phase7ReportsController {
   constructor(
@@ -205,6 +660,13 @@ export class Phase7ReportsController {
   @ApiOperation({
     summary: '12-tile HR Dashboard (HR & Admin only; Tile 11 aggregates-only for Admin)',
   })
+  @ApiQuery({ name: 'from', required: false, type: String, example: '2026-12-01', description: 'Inclusive start date (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'to', required: false, type: String, example: '2026-12-29', description: 'Inclusive end date (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'department_id', required: false, type: String, format: 'uuid', description: 'Optional department ID filter' })
+  @ApiOkResponse({ type: HrDashboardResponseDto, description: '12-tile HR dashboard payload' })
+  @ApiBadRequestResponse({ type: ReportErrorResponseDto, description: 'Invalid date range or query parameter' })
+  @ApiUnauthorizedResponse({ type: ReportErrorResponseDto, description: 'Missing or invalid access token' })
+  @ApiForbiddenResponse({ type: ReportErrorResponseDto, description: 'Restricted to HR and Admin roles' })
   hrDashboard(
     @Query() query: HrDashboardQueryDto,
     @CurrentUser() user: AuthUser,
@@ -217,8 +679,28 @@ export class Phase7ReportsController {
   @ApiOperation({
     summary: 'Attendance detail report (HR/Admin all; Manager direct reports only)',
   })
+  @ApiQuery({ name: 'from', required: true, type: String, example: '2026-12-01', description: 'Inclusive start date (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'to', required: true, type: String, example: '2026-12-31', description: 'Inclusive end date (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'department_id', required: false, type: String, format: 'uuid', description: 'Filter by department ID' })
+  @ApiQuery({ name: 'user_id', required: false, type: String, format: 'uuid', description: 'Filter by employee user ID (Managers remain scoped to direct reports)' })
+  @ApiQuery({ name: 'attendance_status', required: false, enum: AttendanceStatus, description: 'Filter by attendance status' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'csv', 'xlsx'], description: 'Export format (default: json)' })
+  @ApiProduces('application/json', 'text/csv', XLSX_MIME)
+  @ApiResponse({
+    status: 200,
+    description: 'Attendance detail rows in JSON, CSV, or XLSX format',
+    content: {
+      'application/json': { schema: { $ref: getSchemaPath(AttendanceDetailReportResponseDto) } },
+      'text/csv': { schema: { type: 'string' } },
+      [XLSX_MIME]: { schema: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiBadRequestResponse({ type: ReportErrorResponseDto, description: 'Invalid date range or query parameter' })
+  @ApiUnauthorizedResponse({ type: ReportErrorResponseDto, description: 'Missing or invalid access token' })
+  @ApiForbiddenResponse({ type: ReportErrorResponseDto, description: 'Restricted to HR, Admin, and Manager roles' })
+  @ApiUnprocessableEntityResponse({ type: ReportErrorResponseDto, description: 'Export exceeds report_export_max_rows limit' })
   async attendanceDetail(
-    @Query() query: DetailReportQueryDto,
+    @Query() query: AttendanceDetailQueryDto,
     @CurrentUser() user: AuthUser,
     @Req() req: Request,
     @Res() res: Response,
@@ -303,8 +785,27 @@ export class Phase7ReportsController {
   @ApiOperation({
     summary: 'Non-working-day punches report (HR/Admin all; Manager direct reports only)',
   })
+  @ApiQuery({ name: 'from', required: true, type: String, example: '2026-12-01', description: 'Inclusive start date (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'to', required: true, type: String, example: '2026-12-31', description: 'Inclusive end date (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'department_id', required: false, type: String, format: 'uuid', description: 'Filter by department ID' })
+  @ApiQuery({ name: 'user_id', required: false, type: String, format: 'uuid', description: 'Filter by employee user ID (Managers remain scoped to direct reports)' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'csv', 'xlsx'], description: 'Export format (default: json)' })
+  @ApiProduces('application/json', 'text/csv', XLSX_MIME)
+  @ApiResponse({
+    status: 200,
+    description: 'Non-working-day punches in JSON, CSV, or XLSX format',
+    content: {
+      'application/json': { schema: { $ref: getSchemaPath(NonWorkingDayPunchesReportResponseDto) } },
+      'text/csv': { schema: { type: 'string' } },
+      [XLSX_MIME]: { schema: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiBadRequestResponse({ type: ReportErrorResponseDto, description: 'Invalid date range or query parameter' })
+  @ApiUnauthorizedResponse({ type: ReportErrorResponseDto, description: 'Missing or invalid access token' })
+  @ApiForbiddenResponse({ type: ReportErrorResponseDto, description: 'Restricted to HR, Admin, and Manager roles' })
+  @ApiUnprocessableEntityResponse({ type: ReportErrorResponseDto, description: 'Export exceeds report_export_max_rows limit' })
   async nonWorkingDayPunches(
-    @Query() query: DetailReportQueryDto,
+    @Query() query: NonWorkingDayPunchesQueryDto,
     @CurrentUser() user: AuthUser,
     @Req() req: Request,
     @Res() res: Response,
@@ -385,16 +886,37 @@ export class Phase7ReportsController {
     summary:
       'Leave detail report (HR/Admin all; Manager direct reports only; never exposes reasons or attachments)',
   })
+  @ApiQuery({ name: 'from', required: true, type: String, example: '2026-12-01', description: 'Inclusive start date (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'to', required: true, type: String, example: '2026-12-31', description: 'Inclusive end date (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'department_id', required: false, type: String, format: 'uuid', description: 'Filter by department ID' })
+  @ApiQuery({ name: 'user_id', required: false, type: String, format: 'uuid', description: 'Filter by employee user ID (Managers remain scoped to direct reports)' })
+  @ApiQuery({ name: 'status', required: false, enum: LeaveStatus, description: 'Filter by leave status' })
+  @ApiQuery({ name: 'leave_type_id', required: false, type: String, format: 'uuid', description: 'Filter by leave type ID' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'csv', 'xlsx'], description: 'Export format (default: json)' })
+  @ApiProduces('application/json', 'text/csv', XLSX_MIME)
+  @ApiResponse({
+    status: 200,
+    description: 'Privacy-safe leave detail rows in JSON, CSV, or XLSX format (no reasons or attachments)',
+    content: {
+      'application/json': { schema: { $ref: getSchemaPath(LeaveDetailReportResponseDto) } },
+      'text/csv': { schema: { type: 'string' } },
+      [XLSX_MIME]: { schema: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiBadRequestResponse({ type: ReportErrorResponseDto, description: 'Invalid date range or query parameter' })
+  @ApiUnauthorizedResponse({ type: ReportErrorResponseDto, description: 'Missing or invalid access token' })
+  @ApiForbiddenResponse({ type: ReportErrorResponseDto, description: 'Restricted to HR, Admin, and Manager roles' })
+  @ApiUnprocessableEntityResponse({ type: ReportErrorResponseDto, description: 'Export exceeds report_export_max_rows limit' })
   async leaveDetail(
-    @Query() query: DetailReportQueryDto,
+    @Query() query: LeaveDetailQueryDto,
     @CurrentUser() user: AuthUser,
     @Req() req: Request,
     @Res() res: Response,
   ) {
     await this.validateRange(query.from, query.to);
     const statusFilter =
-      query.status && Object.values(LeaveStatus).includes(query.status as LeaveStatus)
-        ? (query.status as LeaveStatus)
+      query.status && Object.values(LeaveStatus).includes(query.status)
+        ? query.status
         : undefined;
 
     const userFilter: Prisma.UserWhereInput = {
@@ -494,8 +1016,28 @@ export class Phase7ReportsController {
   @ApiOperation({
     summary: 'Reimbursement detail report (HR & Admin only; never exposes bill URLs or storage keys)',
   })
+  @ApiQuery({ name: 'from', required: true, type: String, example: '2026-12-01', description: 'Inclusive start date (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'to', required: true, type: String, example: '2026-12-31', description: 'Inclusive end date (YYYY-MM-DD)' })
+  @ApiQuery({ name: 'department_id', required: false, type: String, format: 'uuid', description: 'Filter by department ID' })
+  @ApiQuery({ name: 'user_id', required: false, type: String, format: 'uuid', description: 'Filter by employee user ID' })
+  @ApiQuery({ name: 'status', required: false, enum: ReimbursementStatus, description: 'Filter by reimbursement claim status' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'csv', 'xlsx'], description: 'Export format (default: json)' })
+  @ApiProduces('application/json', 'text/csv', XLSX_MIME)
+  @ApiResponse({
+    status: 200,
+    description: 'Reimbursement detail rows in JSON, CSV, or XLSX format (no bill URLs or storage keys)',
+    content: {
+      'application/json': { schema: { $ref: getSchemaPath(ReimbursementDetailReportResponseDto) } },
+      'text/csv': { schema: { type: 'string' } },
+      [XLSX_MIME]: { schema: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiBadRequestResponse({ type: ReportErrorResponseDto, description: 'Invalid date range or query parameter' })
+  @ApiUnauthorizedResponse({ type: ReportErrorResponseDto, description: 'Missing or invalid access token' })
+  @ApiForbiddenResponse({ type: ReportErrorResponseDto, description: 'Restricted to HR and Admin roles' })
+  @ApiUnprocessableEntityResponse({ type: ReportErrorResponseDto, description: 'Export exceeds report_export_max_rows limit' })
   async reimbursementsDetail(
-    @Query() query: DetailReportQueryDto,
+    @Query() query: ReimbursementsDetailQueryDto,
     @CurrentUser() user: AuthUser,
     @Req() req: Request,
     @Res() res: Response,
@@ -504,8 +1046,8 @@ export class Phase7ReportsController {
     const companyTz = await this.settings.getCompanyTimeZone();
     const statusFilter =
       query.status &&
-      Object.values(ReimbursementStatus).includes(query.status as ReimbursementStatus)
-        ? (query.status as ReimbursementStatus)
+      Object.values(ReimbursementStatus).includes(query.status)
+        ? query.status
         : undefined;
 
     const claims = await this.prisma.reimbursementClaim.findMany({

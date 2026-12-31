@@ -204,7 +204,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **phase7ReportsControllerAttendanceDetail**
-> phase7ReportsControllerAttendanceDetail()
+> AttendanceDetailReportResponseDto phase7ReportsControllerAttendanceDetail(to, from, format, attendanceStatus, userId, departmentId)
 
 Attendance detail report (HR/Admin all; Manager direct reports only)
 
@@ -213,20 +213,35 @@ Attendance detail report (HR/Admin all; Manager direct reports only)
 import 'package:hrms_api_client/api.dart';
 
 final api = HrmsApiClient().getReportsApi();
+final String to = 2026-12-31; // String | Inclusive end date (YYYY-MM-DD)
+final String from = 2026-12-01; // String | Inclusive start date (YYYY-MM-DD)
+final String format = format_example; // String | Export format (default: json)
+final String attendanceStatus = attendanceStatus_example; // String | Filter by attendance status
+final String userId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | Filter by employee user ID (Managers remain scoped to direct reports)
+final String departmentId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | Filter by department ID
 
 try {
-    api.phase7ReportsControllerAttendanceDetail();
+    final response = api.phase7ReportsControllerAttendanceDetail(to, from, format, attendanceStatus, userId, departmentId);
+    print(response);
 } on DioException catch (e) {
     print('Exception when calling ReportsApi->phase7ReportsControllerAttendanceDetail: $e\n');
 }
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **to** | **String**| Inclusive end date (YYYY-MM-DD) | 
+ **from** | **String**| Inclusive start date (YYYY-MM-DD) | 
+ **format** | **String**| Export format (default: json) | [optional] 
+ **attendanceStatus** | **String**| Filter by attendance status | [optional] 
+ **userId** | **String**| Filter by employee user ID (Managers remain scoped to direct reports) | [optional] 
+ **departmentId** | **String**| Filter by department ID | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**AttendanceDetailReportResponseDto**](AttendanceDetailReportResponseDto.md)
 
 ### Authorization
 
@@ -235,12 +250,12 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **phase7ReportsControllerHrDashboard**
-> phase7ReportsControllerHrDashboard()
+> HrDashboardResponseDto phase7ReportsControllerHrDashboard(departmentId, to, from)
 
 12-tile HR Dashboard (HR & Admin only; Tile 11 aggregates-only for Admin)
 
@@ -249,20 +264,29 @@ void (empty response body)
 import 'package:hrms_api_client/api.dart';
 
 final api = HrmsApiClient().getReportsApi();
+final String departmentId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | Optional department ID filter
+final String to = 2026-12-29; // String | Inclusive end date (YYYY-MM-DD)
+final String from = 2026-12-01; // String | Inclusive start date (YYYY-MM-DD)
 
 try {
-    api.phase7ReportsControllerHrDashboard();
+    final response = api.phase7ReportsControllerHrDashboard(departmentId, to, from);
+    print(response);
 } on DioException catch (e) {
     print('Exception when calling ReportsApi->phase7ReportsControllerHrDashboard: $e\n');
 }
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **departmentId** | **String**| Optional department ID filter | [optional] 
+ **to** | **String**| Inclusive end date (YYYY-MM-DD) | [optional] 
+ **from** | **String**| Inclusive start date (YYYY-MM-DD) | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**HrDashboardResponseDto**](HrDashboardResponseDto.md)
 
 ### Authorization
 
@@ -271,12 +295,12 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **phase7ReportsControllerLeaveDetail**
-> phase7ReportsControllerLeaveDetail()
+> LeaveDetailReportResponseDto phase7ReportsControllerLeaveDetail(to, from, format, leaveTypeId, status, userId, departmentId)
 
 Leave detail report (HR/Admin all; Manager direct reports only; never exposes reasons or attachments)
 
@@ -285,20 +309,37 @@ Leave detail report (HR/Admin all; Manager direct reports only; never exposes re
 import 'package:hrms_api_client/api.dart';
 
 final api = HrmsApiClient().getReportsApi();
+final String to = 2026-12-31; // String | Inclusive end date (YYYY-MM-DD)
+final String from = 2026-12-01; // String | Inclusive start date (YYYY-MM-DD)
+final String format = format_example; // String | Export format (default: json)
+final String leaveTypeId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | Filter by leave type ID
+final String status = status_example; // String | Filter by leave status
+final String userId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | Filter by employee user ID (Managers remain scoped to direct reports)
+final String departmentId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | Filter by department ID
 
 try {
-    api.phase7ReportsControllerLeaveDetail();
+    final response = api.phase7ReportsControllerLeaveDetail(to, from, format, leaveTypeId, status, userId, departmentId);
+    print(response);
 } on DioException catch (e) {
     print('Exception when calling ReportsApi->phase7ReportsControllerLeaveDetail: $e\n');
 }
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **to** | **String**| Inclusive end date (YYYY-MM-DD) | 
+ **from** | **String**| Inclusive start date (YYYY-MM-DD) | 
+ **format** | **String**| Export format (default: json) | [optional] 
+ **leaveTypeId** | **String**| Filter by leave type ID | [optional] 
+ **status** | **String**| Filter by leave status | [optional] 
+ **userId** | **String**| Filter by employee user ID (Managers remain scoped to direct reports) | [optional] 
+ **departmentId** | **String**| Filter by department ID | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**LeaveDetailReportResponseDto**](LeaveDetailReportResponseDto.md)
 
 ### Authorization
 
@@ -307,12 +348,12 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **phase7ReportsControllerNonWorkingDayPunches**
-> phase7ReportsControllerNonWorkingDayPunches()
+> NonWorkingDayPunchesReportResponseDto phase7ReportsControllerNonWorkingDayPunches(to, from, format, userId, departmentId)
 
 Non-working-day punches report (HR/Admin all; Manager direct reports only)
 
@@ -321,20 +362,33 @@ Non-working-day punches report (HR/Admin all; Manager direct reports only)
 import 'package:hrms_api_client/api.dart';
 
 final api = HrmsApiClient().getReportsApi();
+final String to = 2026-12-31; // String | Inclusive end date (YYYY-MM-DD)
+final String from = 2026-12-01; // String | Inclusive start date (YYYY-MM-DD)
+final String format = format_example; // String | Export format (default: json)
+final String userId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | Filter by employee user ID (Managers remain scoped to direct reports)
+final String departmentId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | Filter by department ID
 
 try {
-    api.phase7ReportsControllerNonWorkingDayPunches();
+    final response = api.phase7ReportsControllerNonWorkingDayPunches(to, from, format, userId, departmentId);
+    print(response);
 } on DioException catch (e) {
     print('Exception when calling ReportsApi->phase7ReportsControllerNonWorkingDayPunches: $e\n');
 }
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **to** | **String**| Inclusive end date (YYYY-MM-DD) | 
+ **from** | **String**| Inclusive start date (YYYY-MM-DD) | 
+ **format** | **String**| Export format (default: json) | [optional] 
+ **userId** | **String**| Filter by employee user ID (Managers remain scoped to direct reports) | [optional] 
+ **departmentId** | **String**| Filter by department ID | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**NonWorkingDayPunchesReportResponseDto**](NonWorkingDayPunchesReportResponseDto.md)
 
 ### Authorization
 
@@ -343,12 +397,12 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **phase7ReportsControllerReimbursementsDetail**
-> phase7ReportsControllerReimbursementsDetail()
+> ReimbursementDetailReportResponseDto phase7ReportsControllerReimbursementsDetail(to, from, format, status, userId, departmentId)
 
 Reimbursement detail report (HR & Admin only; never exposes bill URLs or storage keys)
 
@@ -357,20 +411,35 @@ Reimbursement detail report (HR & Admin only; never exposes bill URLs or storage
 import 'package:hrms_api_client/api.dart';
 
 final api = HrmsApiClient().getReportsApi();
+final String to = 2026-12-31; // String | Inclusive end date (YYYY-MM-DD)
+final String from = 2026-12-01; // String | Inclusive start date (YYYY-MM-DD)
+final String format = format_example; // String | Export format (default: json)
+final String status = status_example; // String | Filter by reimbursement claim status
+final String userId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | Filter by employee user ID
+final String departmentId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | Filter by department ID
 
 try {
-    api.phase7ReportsControllerReimbursementsDetail();
+    final response = api.phase7ReportsControllerReimbursementsDetail(to, from, format, status, userId, departmentId);
+    print(response);
 } on DioException catch (e) {
     print('Exception when calling ReportsApi->phase7ReportsControllerReimbursementsDetail: $e\n');
 }
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **to** | **String**| Inclusive end date (YYYY-MM-DD) | 
+ **from** | **String**| Inclusive start date (YYYY-MM-DD) | 
+ **format** | **String**| Export format (default: json) | [optional] 
+ **status** | **String**| Filter by reimbursement claim status | [optional] 
+ **userId** | **String**| Filter by employee user ID | [optional] 
+ **departmentId** | **String**| Filter by department ID | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**ReimbursementDetailReportResponseDto**](ReimbursementDetailReportResponseDto.md)
 
 ### Authorization
 
@@ -379,7 +448,7 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

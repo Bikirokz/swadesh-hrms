@@ -19,6 +19,8 @@ import 'package:hrms_api_client/src/model/adjust_leave_balance_dto.dart';
 import 'package:hrms_api_client/src/model/admin_reset_password_dto.dart';
 import 'package:hrms_api_client/src/model/allowance_item_dto.dart';
 import 'package:hrms_api_client/src/model/approval_decision_dto.dart';
+import 'package:hrms_api_client/src/model/attendance_detail_report_response_dto.dart';
+import 'package:hrms_api_client/src/model/attendance_detail_row_dto.dart';
 import 'package:hrms_api_client/src/model/attendance_record_dto.dart';
 import 'package:hrms_api_client/src/model/attendance_summary_dto.dart';
 import 'package:hrms_api_client/src/model/audit_log_list_response_dto.dart';
@@ -45,6 +47,16 @@ import 'package:hrms_api_client/src/model/forgot_password_dto.dart';
 import 'package:hrms_api_client/src/model/generate_payout_sheet_dto.dart';
 import 'package:hrms_api_client/src/model/health_checks_dto.dart';
 import 'package:hrms_api_client/src/model/health_response_dto.dart';
+import 'package:hrms_api_client/src/model/hr_dashboard_dept_count_dto.dart';
+import 'package:hrms_api_client/src/model/hr_dashboard_filters_dto.dart';
+import 'package:hrms_api_client/src/model/hr_dashboard_payroll_summary_dto.dart';
+import 'package:hrms_api_client/src/model/hr_dashboard_pending_approvals_dto.dart';
+import 'package:hrms_api_client/src/model/hr_dashboard_reimbursement_summary_dto.dart';
+import 'package:hrms_api_client/src/model/hr_dashboard_response_dto.dart';
+import 'package:hrms_api_client/src/model/hr_dashboard_tiles_dto.dart';
+import 'package:hrms_api_client/src/model/hr_dashboard_trend_point_dto.dart';
+import 'package:hrms_api_client/src/model/leave_detail_report_response_dto.dart';
+import 'package:hrms_api_client/src/model/leave_detail_row_dto.dart';
 import 'package:hrms_api_client/src/model/location_consent_response_dto.dart';
 import 'package:hrms_api_client/src/model/location_list_response_dto.dart';
 import 'package:hrms_api_client/src/model/location_response_dto.dart';
@@ -57,9 +69,14 @@ import 'package:hrms_api_client/src/model/mark_paid_bulk_dto.dart';
 import 'package:hrms_api_client/src/model/mark_paid_dto.dart';
 import 'package:hrms_api_client/src/model/mark_payroll_paid_dto.dart';
 import 'package:hrms_api_client/src/model/message_response_dto.dart';
+import 'package:hrms_api_client/src/model/non_working_day_punch_row_dto.dart';
+import 'package:hrms_api_client/src/model/non_working_day_punches_report_response_dto.dart';
 import 'package:hrms_api_client/src/model/punch_dto.dart';
 import 'package:hrms_api_client/src/model/reassign_approval_dto.dart';
 import 'package:hrms_api_client/src/model/refresh_dto.dart';
+import 'package:hrms_api_client/src/model/reimbursement_detail_report_response_dto.dart';
+import 'package:hrms_api_client/src/model/reimbursement_detail_row_dto.dart';
+import 'package:hrms_api_client/src/model/report_error_response_dto.dart';
 import 'package:hrms_api_client/src/model/reset_password_dto.dart';
 import 'package:hrms_api_client/src/model/revoke_leave_dto.dart';
 import 'package:hrms_api_client/src/model/revoke_weekoff_dto.dart';
@@ -90,6 +107,8 @@ part 'serializers.g.dart';
   AdminResetPasswordDto,
   AllowanceItemDto,
   ApprovalDecisionDto,
+  AttendanceDetailReportResponseDto,
+  AttendanceDetailRowDto,
   AttendanceRecordDto,
   AttendanceSummaryDto,
   AuditLogListResponseDto,
@@ -116,6 +135,16 @@ part 'serializers.g.dart';
   GeneratePayoutSheetDto,
   HealthChecksDto,
   HealthResponseDto,
+  HrDashboardDeptCountDto,
+  HrDashboardFiltersDto,
+  HrDashboardPayrollSummaryDto,
+  HrDashboardPendingApprovalsDto,
+  HrDashboardReimbursementSummaryDto,
+  HrDashboardResponseDto,
+  HrDashboardTilesDto,
+  HrDashboardTrendPointDto,
+  LeaveDetailReportResponseDto,
+  LeaveDetailRowDto,
   LocationConsentResponseDto,
   LocationListResponseDto,
   LocationResponseDto,
@@ -128,9 +157,14 @@ part 'serializers.g.dart';
   MarkPaidDto,
   MarkPayrollPaidDto,
   MessageResponseDto,
+  NonWorkingDayPunchRowDto,
+  NonWorkingDayPunchesReportResponseDto,
   PunchDto,
   ReassignApprovalDto,
   RefreshDto,
+  ReimbursementDetailReportResponseDto,
+  ReimbursementDetailRowDto,
+  ReportErrorResponseDto,
   ResetPasswordDto,
   RevokeLeaveDto,
   RevokeWeekoffDto,
@@ -155,8 +189,20 @@ part 'serializers.g.dart';
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AttendanceDetailRowDto)]),
+        () => ListBuilder<AttendanceDetailRowDto>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(DepartmentResponseDto)]),
         () => ListBuilder<DepartmentResponseDto>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(LeaveDetailRowDto)]),
+        () => ListBuilder<LeaveDetailRowDto>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ReimbursementDetailRowDto)]),
+        () => ListBuilder<ReimbursementDetailRowDto>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(SettingsItemDto)]),
@@ -167,20 +213,40 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<AllowanceItemDto>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(JsonObject)]),
+        () => ListBuilder<JsonObject>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltMap, [FullType(String), FullType(num)]),
+        () => MapBuilder<String, num>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(HrDashboardDeptCountDto)]),
+        () => ListBuilder<HrDashboardDeptCountDto>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(DeductionItemDto)]),
+        () => ListBuilder<DeductionItemDto>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(NonWorkingDayPunchRowDto)]),
+        () => ListBuilder<NonWorkingDayPunchRowDto>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(LocationResponseDto)]),
         () => ListBuilder<LocationResponseDto>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(JsonObject)]),
-        () => ListBuilder<JsonObject>(),
+        const FullType(BuiltMap, [FullType(String), FullType.nullable(JsonObject)]),
+        () => MapBuilder<String, JsonObject?>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(String)]),
         () => ListBuilder<String>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(DeductionItemDto)]),
-        () => ListBuilder<DeductionItemDto>(),
+        const FullType(BuiltList, [FullType(HrDashboardTrendPointDto)]),
+        () => ListBuilder<HrDashboardTrendPointDto>(),
       )
       ..add(const OneOfSerializer())
       ..add(const AnyOfSerializer())
