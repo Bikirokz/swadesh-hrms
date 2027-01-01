@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Integrity-checked isolated restore verification drill for Swadesh HRMS encrypted PostgreSQL backups.
 # Fails non-zero on:
+#   - invalid, unsafe, maintenance, or protected DRILL_DB identifier (checked BEFORE any SQL or trap)
 #   - missing or mismatched archive SHA-256 checksum
 #   - missing or mismatched manifest / manifest SHA-256 / BACKUP_SHA256 binding
 #   - authenticated decryption failure (bad key, tampered ciphertext, missing auth tag/MDC)
@@ -17,8 +18,68 @@ umask 077
 : "${MANIFEST_FILE:=${BACKUP_FILE}.manifest}"
 : "${MANIFEST_SHA_FILE:=${MANIFEST_FILE}.sha256}"
 : "${PG_ADMIN_URL:?PG_ADMIN_URL (pointing to postgres maintenance DB) must be set}"
-DRILL_DB="${DRILL_DB:-hrms_restore_drill}"
+DRILL_DB="${DRILL_DB-hrms_restore_drill}"
 BACKUP_ENCRYPT_TOOL="${BACKUP_ENCRYPT_TOOL:-age}"
+
+# Strict ASCII validation for DRILL_DB BEFORE installing any trap or executing any SQL.
+# Allows only 'hrms_restore_drill' or 'hrms_restore_drill_<1..40 lowercase alnum/underscore>'.
+validate_drill_db() {
+  local candidate="$1"
+  local maint_db="$2"
+  local protected_csv="${3:-}"
+
+  if [[ -z "$candidate" ]]; then
+    echo "ERROR: DRILL_DB must not be empty." >&2
+    return 1
+  fi
+
+  case "$candidate" in
+    *$'\n'*|*$'\r'*|*$'\t'*|*' '*)
+      echo "ERROR: DRILL_DB must not contain whitespace or control characters." >&2
+      return 1
+      ;;
+  esac
+
+  if ! LC_ALL=C bash -c '[[ "$1" =~ ^hrms_restore_drill(_[a-z0-9_]{1,40})?$ ]]' _ "$candidate"; then
+    echo "ERROR: Invalid DRILL_DB '$candidate'. Must match ^hrms_restore_drill(_[a-z0-9_]{1,40})?$" >&2
+    return 1
+  fi
+
+  if [[ -n "$maint_db" && "$candidate" == "$maint_db" ]]; then
+    echo "ERROR: DRILL_DB '$candidate' must not match the maintenance database '$maint_db'." >&2
+    return 1
+  fi
+
+  local combined_protected="postgres,template0,template1,hrms_dev,hrms_prod,hrms_staging"
+  if [[ -n "$protected_csv" ]]; then
+    combined_protected="${combined_protected},${protected_csv}"
+  fi
+
+  local entry
+  local IFS=','
+  for entry in $combined_protected; do
+    entry="${entry#"${entry%%[![:space:]]*}"}"
+    entry="${entry%"${entry##*[![:space:]]}"}"
+    if [[ -n "$entry" && "$candidate" == "$entry" ]]; then
+      echo "ERROR: DRILL_DB '$candidate' matches protected database '$entry'." >&2
+      return 1
+    fi
+  done
+
+  return 0
+}
+
+# Extract maintenance DB name and optional query string from PG_ADMIN_URL
+ADMIN_URL_NO_QUERY="${PG_ADMIN_URL%%\?*}"
+ADMIN_URL_QUERY=""
+if [[ "$PG_ADMIN_URL" == *\?* ]]; then
+  ADMIN_URL_QUERY="?${PG_ADMIN_URL#*\?}"
+fi
+MAINT_DB="${ADMIN_URL_NO_QUERY##*/}"
+
+validate_drill_db "$DRILL_DB" "$MAINT_DB" "${PROTECTED_DBS:-}" || exit 1
+readonly VALIDATED_DRILL_DB="$DRILL_DB"
+readonly VALIDATED_MAINT_DB="$MAINT_DB"
 
 # Validate required artifacts exist before touching Postgres
 for req_file in "$BACKUP_FILE" "$SHA_FILE" "$MANIFEST_FILE"; do
@@ -61,14 +122,30 @@ fi
 EXPECTED_STATE="$(mktemp)"
 ACTUAL_STATE="$(mktemp)"
 chmod 600 "$EXPECTED_STATE" "$ACTUAL_STATE"
+DRILL_DB_TOUCHED=false
+
+drop_validated_drill_db() {
+  # Defense-in-depth: re-verify before ANY terminate/drop SQL runs.
+  validate_drill_db "$VALIDATED_DRILL_DB" "$VALIDATED_MAINT_DB" "${PROTECTED_DBS:-}" >/dev/null 2>&1 || return 1
+  psql "$PG_ADMIN_URL" -v ON_ERROR_STOP=1 -v drill_db="$VALIDATED_DRILL_DB" <<'SQL'
+SELECT pg_terminate_backend(pid)
+  FROM pg_stat_activity
+ WHERE datname = :'drill_db'
+   AND pid <> pg_backend_pid();
+DROP DATABASE IF EXISTS :"drill_db";
+SQL
+}
 
 cleanup() {
   local rc=$?
   rm -f "$EXPECTED_STATE" "$ACTUAL_STATE"
-  psql "$PG_ADMIN_URL" -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '${DRILL_DB}' AND pid <> pg_backend_pid();" >/dev/null 2>&1 || true
-  psql "$PG_ADMIN_URL" -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS \"${DRILL_DB}\";" >/dev/null 2>&1 || true
-  if [[ $rc -ne 0 ]]; then
-    echo "Restore drill FAILED (exit=$rc). Ephemeral DB cleaned up: $DRILL_DB" >&2
+  if [[ "$DRILL_DB_TOUCHED" == "true" ]]; then
+    drop_validated_drill_db >/dev/null 2>&1 || true
+    if [[ $rc -ne 0 ]]; then
+      echo "Restore drill FAILED (exit=$rc). Ephemeral DB cleaned up: $VALIDATED_DRILL_DB" >&2
+    fi
+  elif [[ $rc -ne 0 ]]; then
+    echo "Restore drill FAILED (exit=$rc). No ephemeral DB was modified." >&2
   fi
   exit $rc
 }
@@ -84,11 +161,14 @@ if ! grep -q '^MIGRATION:' "$EXPECTED_STATE"; then
   exit 1
 fi
 
-# 3. Provision isolated ephemeral restore database
-psql "$PG_ADMIN_URL" -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS \"${DRILL_DB}\";"
-psql "$PG_ADMIN_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"${DRILL_DB}\";"
+# 3. Provision isolated ephemeral restore database using psql-quoted identifiers (zero string interpolation)
+DRILL_DB_TOUCHED=true
+drop_validated_drill_db
+psql "$PG_ADMIN_URL" -v ON_ERROR_STOP=1 -v drill_db="$VALIDATED_DRILL_DB" <<'SQL'
+CREATE DATABASE :"drill_db";
+SQL
 
-TARGET_URL="${PG_ADMIN_URL%/*}/${DRILL_DB}"
+TARGET_URL="${ADMIN_URL_NO_QUERY%/*}/${VALIDATED_DRILL_DB}${ADMIN_URL_QUERY}"
 
 # 4. Authenticated decrypt piped with strict pipefail into pg_restore --exit-on-error
 if [[ "$BACKUP_ENCRYPT_TOOL" == "age" ]]; then
@@ -137,4 +217,4 @@ fi
 
 TABLE_COUNT="$(grep -c '^TABLE:' "$ACTUAL_STATE")"
 MIG_COUNT="$(grep -c '^MIGRATION:' "$ACTUAL_STATE")"
-echo "Restore drill PASSED on ephemeral DB: $DRILL_DB (dir=$BACKUP_DIR_NAME, tables=$TABLE_COUNT, migrations=$MIG_COUNT, mismatches=0)."
+echo "Restore drill PASSED on ephemeral DB: $VALIDATED_DRILL_DB (dir=$BACKUP_DIR_NAME, tables=$TABLE_COUNT, migrations=$MIG_COUNT, mismatches=0)."
