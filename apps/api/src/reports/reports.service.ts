@@ -218,11 +218,14 @@ export class ReportsService {
     return { month: query.month, asOf, items };
   }
 
-  async getDepartmentWiseAttendance(query: {
-    from: string;
-    to: string;
-    department_id?: string;
-  }): Promise<{
+  async getDepartmentWiseAttendance(
+    actor: AuthUser,
+    query: {
+      from: string;
+      to: string;
+      department_id?: string;
+    },
+  ): Promise<{
     from: string;
     to: string;
     asOf: string;
@@ -264,6 +267,7 @@ export class ReportsService {
           { dateOfExit: { gte: toDateOnlyUtc(query.from) } },
         ],
         ...(query.department_id ? { departmentId: query.department_id } : {}),
+        ...(actor.role === Role.MANAGER ? { managerId: actor.id } : {}),
       },
       select: {
         id: true,

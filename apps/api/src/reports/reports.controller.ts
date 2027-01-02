@@ -176,9 +176,9 @@ export class ReportsController {
   }
 
   @Get('department-wise')
-  @Roles(Role.HR, Role.ADMIN)
+  @Roles(Role.HR, Role.ADMIN, Role.MANAGER)
   @ApiOperation({
-    summary: 'Department-wise attendance report (HR/Admin only)',
+    summary: 'Department-wise attendance report (HR/Admin all; Manager direct reports only)',
   })
   async departmentWise(
     @Query() query: DepartmentWiseQueryDto,
@@ -186,7 +186,7 @@ export class ReportsController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    const data = await this.reportsService.getDepartmentWiseAttendance(query);
+    const data = await this.reportsService.getDepartmentWiseAttendance(user, query);
     const fmt = query.format ?? 'json';
     if (fmt === 'json') {
       res.json(data);

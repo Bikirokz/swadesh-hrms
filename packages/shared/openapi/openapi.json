@@ -2365,7 +2365,7 @@
             "bearer": []
           }
         ],
-        "summary": "Department-wise attendance report (HR/Admin only)",
+        "summary": "Department-wise attendance report (HR/Admin all; Manager direct reports only)",
         "tags": [
           "reports"
         ]
@@ -2466,6 +2466,848 @@
           }
         ],
         "summary": "Payroll summary report (reads stored payroll_items; Admin receives aggregates only, zero per-employee data)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/hr-dashboard": {
+      "get": {
+        "operationId": "Phase7ReportsController_hrDashboard",
+        "parameters": [
+          {
+            "name": "department_id",
+            "required": false,
+            "in": "query",
+            "description": "Optional department ID filter",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Inclusive end date (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-29",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Inclusive start date (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "12-tile HR dashboard payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HrDashboardResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date range or query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Restricted to HR and Admin roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "12-tile HR Dashboard (HR & Admin only; Tile 11 aggregates-only for Admin)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/attendance": {
+      "get": {
+        "operationId": "Phase7ReportsController_attendanceDetail",
+        "parameters": [
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Export format (default: json)",
+            "schema": {
+              "enum": [
+                "json",
+                "csv",
+                "xlsx"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "attendance_status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by attendance status",
+            "schema": {
+              "enum": [
+                "PRESENT",
+                "HALF_DAY",
+                "ABSENT",
+                "LEAVE",
+                "WEEKOFF",
+                "HOLIDAY"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by employee user ID (Managers remain scoped to direct reports)",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "department_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by department ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Inclusive end date (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Inclusive start date (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attendance detail rows in JSON, CSV, or XLSX format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceDetailReportResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date range or query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Restricted to HR, Admin, and Manager roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Export exceeds report_export_max_rows limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attendance detail report (HR/Admin all; Manager direct reports only)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/non-working-day-punches": {
+      "get": {
+        "operationId": "Phase7ReportsController_nonWorkingDayPunches",
+        "parameters": [
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Export format (default: json)",
+            "schema": {
+              "enum": [
+                "json",
+                "csv",
+                "xlsx"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by employee user ID (Managers remain scoped to direct reports)",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "department_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by department ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Inclusive end date (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Inclusive start date (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Non-working-day punches in JSON, CSV, or XLSX format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NonWorkingDayPunchesReportResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date range or query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Restricted to HR, Admin, and Manager roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Export exceeds report_export_max_rows limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Non-working-day punches report (HR/Admin all; Manager direct reports only)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/leave": {
+      "get": {
+        "operationId": "Phase7ReportsController_leaveDetail",
+        "parameters": [
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Export format (default: json)",
+            "schema": {
+              "enum": [
+                "json",
+                "csv",
+                "xlsx"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "leave_type_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by leave type ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by leave status",
+            "schema": {
+              "enum": [
+                "PENDING_MANAGER",
+                "PENDING_HR",
+                "APPROVED",
+                "REJECTED",
+                "CANCELLED",
+                "REVOKED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by employee user ID (Managers remain scoped to direct reports)",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "department_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by department ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Inclusive end date (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Inclusive start date (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Privacy-safe leave detail rows in JSON, CSV, or XLSX format (no reasons or attachments)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaveDetailReportResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date range or query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Restricted to HR, Admin, and Manager roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Export exceeds report_export_max_rows limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave detail report (HR/Admin all; Manager direct reports only; never exposes reasons or attachments)",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/reimbursements": {
+      "get": {
+        "operationId": "Phase7ReportsController_reimbursementsDetail",
+        "parameters": [
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Export format (default: json)",
+            "schema": {
+              "enum": [
+                "json",
+                "csv",
+                "xlsx"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by reimbursement claim status",
+            "schema": {
+              "enum": [
+                "DRAFT",
+                "SUBMITTED",
+                "MANAGER_APPROVED",
+                "APPROVED",
+                "REJECTED",
+                "PAID",
+                "CANCELLED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by employee user ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "department_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by department ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Inclusive end date (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Inclusive start date (YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reimbursement detail rows in JSON, CSV, or XLSX format (no bill URLs or storage keys)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReimbursementDetailReportResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date range or query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Restricted to HR and Admin roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Export exceeds report_export_max_rows limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reimbursement detail report (HR & Admin only; never exposes bill URLs or storage keys)",
         "tags": [
           "reports"
         ]
@@ -4944,6 +5786,811 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "ReportErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string",
+            "example": "Date range cannot exceed 366 days"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {}
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ]
+      },
+      "HrDashboardFiltersDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-29"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "departmentId"
+        ]
+      },
+      "HrDashboardDeptCountDto": {
+        "type": "object",
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "example": "Engineering"
+          },
+          "activeCount": {
+            "type": "number",
+            "example": 12
+          }
+        },
+        "required": [
+          "departmentId",
+          "departmentName",
+          "activeCount"
+        ]
+      },
+      "HrDashboardTrendPointDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-12"
+          },
+          "attendancePct": {
+            "type": "number",
+            "example": 92.5
+          }
+        },
+        "required": [
+          "month",
+          "attendancePct"
+        ]
+      },
+      "HrDashboardPendingApprovalsDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 4
+          },
+          "byEntityType": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "example": {
+              "LEAVE": 2,
+              "WEEKOFF": 1,
+              "REIMBURSEMENT": 1,
+              "ATTENDANCE_CORRECTION": 0
+            }
+          },
+          "byAgeingBand": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "example": {
+              "NORMAL": 3,
+              "AGEING": 1,
+              "OVERDUE": 0
+            }
+          }
+        },
+        "required": [
+          "total",
+          "byEntityType",
+          "byAgeingBand"
+        ]
+      },
+      "HrDashboardPayrollSummaryDto": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          },
+          "month": {
+            "type": "number",
+            "example": 12
+          },
+          "periodLabel": {
+            "type": "string",
+            "example": "Dec-2026"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "LOCKED",
+              "PUBLISHED"
+            ]
+          },
+          "isProvisional": {
+            "type": "boolean"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "AGGREGATES_ONLY",
+              "FULL"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "example": "INR"
+          },
+          "headcount": {
+            "type": "number",
+            "example": 25
+          },
+          "totalGrossPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "totalDeductionsPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "totalReimbursementsAddedPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "totalNetPayablePaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "paidNetPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "unpaidNetPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          }
+        },
+        "required": [
+          "runId",
+          "year",
+          "month",
+          "periodLabel",
+          "status",
+          "isProvisional",
+          "scope",
+          "currency",
+          "headcount",
+          "totalGrossPaise",
+          "totalDeductionsPaise",
+          "totalReimbursementsAddedPaise",
+          "totalNetPayablePaise",
+          "paidNetPaise",
+          "unpaidNetPaise"
+        ]
+      },
+      "HrDashboardReimbursementSummaryDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-12"
+          },
+          "submittedCount": {
+            "type": "number"
+          },
+          "totalOriginalPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "approvedCount": {
+            "type": "number"
+          },
+          "totalApprovedPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "paidAmountPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "approvedUnpaidPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "awaitingApprovalPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "manualPaidPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "payrollPaidPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "payrollAttachedUnpaidPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          }
+        },
+        "required": [
+          "month",
+          "submittedCount",
+          "totalOriginalPaise",
+          "approvedCount",
+          "totalApprovedPaise",
+          "paidAmountPaise",
+          "approvedUnpaidPaise",
+          "awaitingApprovalPaise",
+          "manualPaidPaise",
+          "payrollPaidPaise",
+          "payrollAttachedUnpaidPaise"
+        ]
+      },
+      "HrDashboardTilesDto": {
+        "type": "object",
+        "properties": {
+          "totalEmployees": {
+            "type": "number"
+          },
+          "activeEmployees": {
+            "type": "number"
+          },
+          "inactiveEmployees": {
+            "type": "number"
+          },
+          "todayPresent": {
+            "type": "number"
+          },
+          "todayAbsent": {
+            "type": "number"
+          },
+          "todayAbsentLabel": {
+            "type": "string",
+            "example": "not checked in"
+          },
+          "employeesOnLeaveToday": {
+            "type": "number"
+          },
+          "notWorkingToday": {
+            "type": "number"
+          },
+          "employedActiveToday": {
+            "type": "number"
+          },
+          "isTodayProvisional": {
+            "type": "boolean",
+            "example": true
+          },
+          "attendancePct": {
+            "type": "number",
+            "example": 94.2
+          },
+          "departmentDistribution": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HrDashboardDeptCountDto"
+            }
+          },
+          "monthlyAttendanceTrend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HrDashboardTrendPointDto"
+            }
+          },
+          "pendingApprovals": {
+            "$ref": "#/components/schemas/HrDashboardPendingApprovalsDto"
+          },
+          "monthlyPayrollSummary": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HrDashboardPayrollSummaryDto"
+              }
+            ]
+          },
+          "monthlyReimbursementSummary": {
+            "$ref": "#/components/schemas/HrDashboardReimbursementSummaryDto"
+          }
+        },
+        "required": [
+          "totalEmployees",
+          "activeEmployees",
+          "inactiveEmployees",
+          "todayPresent",
+          "todayAbsent",
+          "todayAbsentLabel",
+          "employeesOnLeaveToday",
+          "notWorkingToday",
+          "employedActiveToday",
+          "isTodayProvisional",
+          "attendancePct",
+          "departmentDistribution",
+          "monthlyAttendanceTrend",
+          "pendingApprovals",
+          "monthlyReimbursementSummary"
+        ]
+      },
+      "HrDashboardResponseDto": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "$ref": "#/components/schemas/HrDashboardFiltersDto"
+          },
+          "asOf": {
+            "type": "string",
+            "example": "2026-12-29"
+          },
+          "computedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "currency": {
+            "type": "string",
+            "example": "INR"
+          },
+          "tiles": {
+            "$ref": "#/components/schemas/HrDashboardTilesDto"
+          }
+        },
+        "required": [
+          "filters",
+          "asOf",
+          "computedAt",
+          "currency",
+          "tiles"
+        ]
+      },
+      "AttendanceDetailRowDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-15"
+          },
+          "employeeCode": {
+            "type": "string",
+            "example": "EMP001"
+          },
+          "employeeName": {
+            "type": "string",
+            "example": "Asha Sen"
+          },
+          "departmentName": {
+            "type": "string",
+            "example": "Engineering"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PRESENT",
+              "HALF_DAY",
+              "ABSENT",
+              "LEAVE",
+              "WEEKOFF",
+              "HOLIDAY"
+            ]
+          },
+          "checkInAt": {
+            "type": "string",
+            "example": "2026-12-15T04:00:00.000Z"
+          },
+          "checkOutAt": {
+            "type": "string",
+            "example": "2026-12-15T12:30:00.000Z"
+          },
+          "workedMinutes": {
+            "type": "number",
+            "example": 510
+          },
+          "missedCheckOut": {
+            "type": "boolean"
+          },
+          "workedOnNonWorkingDay": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "APP",
+              "WEB",
+              "ADMIN_CORRECTION"
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "employeeCode",
+          "employeeName",
+          "departmentName",
+          "status",
+          "checkInAt",
+          "checkOutAt",
+          "workedMinutes",
+          "missedCheckOut",
+          "workedOnNonWorkingDay",
+          "source"
+        ]
+      },
+      "AttendanceDetailReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendanceDetailRowDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "items"
+        ]
+      },
+      "NonWorkingDayPunchRowDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-25"
+          },
+          "employeeCode": {
+            "type": "string",
+            "example": "EMP001"
+          },
+          "employeeName": {
+            "type": "string",
+            "example": "Asha Sen"
+          },
+          "departmentName": {
+            "type": "string",
+            "example": "Engineering"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "PRESENT",
+              "HALF_DAY",
+              "ABSENT",
+              "LEAVE",
+              "WEEKOFF",
+              "HOLIDAY"
+            ]
+          },
+          "checkInAt": {
+            "type": "string"
+          },
+          "checkOutAt": {
+            "type": "string"
+          },
+          "workedMinutes": {
+            "type": "number"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "APP",
+              "WEB",
+              "ADMIN_CORRECTION"
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "employeeCode",
+          "employeeName",
+          "departmentName",
+          "classification",
+          "checkInAt",
+          "checkOutAt",
+          "workedMinutes",
+          "source"
+        ]
+      },
+      "NonWorkingDayPunchesReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NonWorkingDayPunchRowDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "items"
+        ]
+      },
+      "LeaveDetailRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeCode": {
+            "type": "string",
+            "example": "EMP001"
+          },
+          "employeeName": {
+            "type": "string",
+            "example": "Asha Sen"
+          },
+          "departmentName": {
+            "type": "string",
+            "example": "Engineering"
+          },
+          "leaveTypeCode": {
+            "type": "string",
+            "example": "CL"
+          },
+          "leaveTypeName": {
+            "type": "string",
+            "example": "Casual Leave"
+          },
+          "isPaid": {
+            "type": "boolean"
+          },
+          "fromDate": {
+            "type": "string",
+            "example": "2026-12-10"
+          },
+          "toDate": {
+            "type": "string",
+            "example": "2026-12-11"
+          },
+          "isHalfDay": {
+            "type": "boolean"
+          },
+          "halfDaySession": {
+            "type": "string",
+            "enum": [
+              "FIRST",
+              "SECOND",
+              ""
+            ]
+          },
+          "days": {
+            "type": "string",
+            "example": "2"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_MANAGER",
+              "PENDING_HR",
+              "APPROVED",
+              "REJECTED",
+              "CANCELLED",
+              "REVOKED"
+            ]
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "employeeCode",
+          "employeeName",
+          "departmentName",
+          "leaveTypeCode",
+          "leaveTypeName",
+          "isPaid",
+          "fromDate",
+          "toDate",
+          "isHalfDay",
+          "halfDaySession",
+          "days",
+          "status",
+          "submittedAt"
+        ]
+      },
+      "LeaveDetailReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaveDetailRowDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "items"
+        ]
+      },
+      "ReimbursementDetailRowDto": {
+        "type": "object",
+        "properties": {
+          "claimNo": {
+            "type": "string",
+            "example": "RB-202612-0001"
+          },
+          "employeeCode": {
+            "type": "string",
+            "example": "EMP001"
+          },
+          "employeeName": {
+            "type": "string",
+            "example": "Asha Sen"
+          },
+          "departmentName": {
+            "type": "string",
+            "example": "Engineering"
+          },
+          "fromDate": {
+            "type": "string",
+            "example": "2026-12-05"
+          },
+          "toDate": {
+            "type": "string",
+            "example": "2026-12-06"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "MANAGER_APPROVED",
+              "APPROVED",
+              "REJECTED",
+              "PAID",
+              "CANCELLED"
+            ]
+          },
+          "paymentRoute": {
+            "type": "string",
+            "enum": [
+              "unpaid",
+              "manual",
+              "payroll"
+            ]
+          },
+          "originalPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "approvedPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "paidPaise": {
+            "type": "number",
+            "description": "Integer paise"
+          },
+          "originalInr": {
+            "type": "string",
+            "example": "1500.00"
+          },
+          "approvedInr": {
+            "type": "string",
+            "example": "1400.00"
+          },
+          "paidInr": {
+            "type": "string",
+            "example": "1400.00"
+          },
+          "paidAt": {
+            "type": "string"
+          },
+          "paymentRef": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "claimNo",
+          "employeeCode",
+          "employeeName",
+          "departmentName",
+          "fromDate",
+          "toDate",
+          "itemCount",
+          "status",
+          "paymentRoute",
+          "originalPaise",
+          "approvedPaise",
+          "paidPaise",
+          "originalInr",
+          "approvedInr",
+          "paidInr",
+          "paidAt",
+          "paymentRef"
+        ]
+      },
+      "ReimbursementDetailReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "currency": {
+            "type": "string",
+            "example": "INR"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReimbursementDetailRowDto"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "currency",
+          "items"
         ]
       },
       "CreateWeekoffRequestDto": {
