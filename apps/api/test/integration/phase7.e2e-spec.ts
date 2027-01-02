@@ -22,6 +22,7 @@ import { correlationIdMiddleware } from '../../src/common/middleware/correlation
 import { PrismaService } from '../../src/common/prisma/prisma.service.js';
 import { RedisService } from '../../src/common/redis/redis.service.js';
 import { getCompanyLocalDate } from '../../src/common/crypto/crypto.util.js';
+import { addDaysToDateStr, toDateOnlyUtc } from '../../src/attendance/geofence.util.js';
 import { validateSeedPassword } from '../../prisma/seed.js';
 
 describe('Phase 7 Detail Reports, 12-Tile HR Dashboard & Reconciliation E2E', () => {
@@ -38,6 +39,7 @@ describe('Phase 7 Detail Reports, 12-Tile HR Dashboard & Reconciliation E2E', ()
   let otherLocId = '';
   let leaveTypeId = '';
   let todayStr = '';
+  let nwdDateStr = '';
   let monthStr = '';
   const createdCodes: string[] = [];
 
@@ -157,6 +159,7 @@ describe('Phase 7 Detail Reports, 12-Tile HR Dashboard & Reconciliation E2E', ()
     await clearCachesAndLimits();
 
     todayStr = getCompanyLocalDate('Asia/Kolkata');
+    nwdDateStr = addDaysToDateStr(todayStr, -1);
     monthStr = todayStr.slice(0, 7);
 
     const adminPw = validateSeedPassword(process.env.SEED_ADMIN_PASSWORD);
@@ -274,7 +277,7 @@ describe('Phase 7 Detail Reports, 12-Tile HR Dashboard & Reconciliation E2E', ()
         status: LeaveStatus.APPROVED,
       },
     });
-    // Punch today + non-working-day punch on an earlier date
+    // Punch today + non-working-day punch on yesterday (always distinct from todayStr, even on the 1st of a month)
     await prisma.attendance.create({
       data: {
         userId: uPres.id,
@@ -288,7 +291,7 @@ describe('Phase 7 Detail Reports, 12-Tile HR Dashboard & Reconciliation E2E', ()
     await prisma.attendance.create({
       data: {
         userId: uPres.id,
-        date: new Date(`${monthStr}-01T00:00:00.000Z`),
+        date: toDateOnlyUtc(nwdDateStr),
         status: AttendanceStatus.HOLIDAY,
         workedMinutes: 300,
         workedOnNonWorkingDay: true,
@@ -401,16 +404,18 @@ describe('Phase 7 Detail Reports, 12-Tile HR Dashboard & Reconciliation E2E', ()
 
   it('serves all 4 v1.1 detail reports with privacy omissions, CSV formula neutralization, exports & row cap', async () => {
     const from = `${monthStr}-01`;
+    // On the 1st of a month, nwdDateStr falls on the last day of the prior month; widen range deterministically.
+    const reportFrom = nwdDateStr < from ? nwdDateStr : from;
     // Attendance detail CSV neutralises leading '='
     const attCsv = await request(app.getHttpServer())
-      .get(`/api/v1/reports/attendance?from=${from}&to=${todayStr}&format=csv`)
+      .get(`/api/v1/reports/attendance?from=${reportFrom}&to=${todayStr}&format=csv`)
       .set('Authorization', `Bearer ${hrToken}`)
       .expect(200);
     expect(attCsv.text).toContain("'=Formula Pres");
 
     // Non-working-day punches returns the holiday punch
     const nwd = await request(app.getHttpServer())
-      .get(`/api/v1/reports/non-working-day-punches?from=${from}&to=${todayStr}`)
+      .get(`/api/v1/reports/non-working-day-punches?from=${reportFrom}&to=${todayStr}`)
       .set('Authorization', `Bearer ${hrToken}`)
       .expect(200);
     expect(nwd.body.items.length).toBeGreaterThanOrEqual(1);
@@ -456,7 +461,7 @@ describe('Phase 7 Detail Reports, 12-Tile HR Dashboard & Reconciliation E2E', ()
         data: { value: 1 },
       });
       await request(app.getHttpServer())
-        .get(`/api/v1/reports/attendance?from=${from}&to=${todayStr}&format=csv`)
+        .get(`/api/v1/reports/attendance?from=${reportFrom}&to=${todayStr}&format=csv`)
         .set('Authorization', `Bearer ${hrToken}`)
         .expect(422);
     } finally {
